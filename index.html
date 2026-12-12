@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa de Leonida · Ruta de Randy</title>
+<meta name="claude:search" content="Mapa interactivo de Leonida para trazar rutas con zoom, pines numerados y distancias en millas, al estilo de un navegador GPS. Incluye la lista de robos de autos de Randy en orden, con su valor y total. Se carga la imagen del mapa, se calibra la escala y se dibujan rutas tocando la pantalla.">
+<link rel="artifact-thumbnail" href="og.png">
+<meta property="og:title" content="Mapa de Leonida · Ruta de Randy">
+<meta property="og:description" content="13 autos, rutas en orden y $163,105 estimados. GTA VI · Capítulo IV · Compass Catchup">
+<meta property="og:image" content="https://compasscatchup-cmyk.github.io/mapa-leonida/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0d0f14;--panel:#161a22;--line:#2a303c;--ink:#f3f3f0;--mut:#9aa1ad;--red:#E62523;--tom:#DC122E;--leaf:#4FAC35;--gray:#929090;--navy:#1f3a68}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:#202633;padding:0 14px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.on{background:var(--red);border-color:var(--red)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#000;border-bottom:3px solid var(--red)}
+header .logo{width:46px;height:46px;flex:none}
+header h1{font-size:20px;line-height:1.05;margin:0;font-weight:800}
+header p{margin:2px 0 0;color:var(--mut);font-size:13px}
+header .tot{margin-inline-start:auto;text-align:end}
+header .tot b{display:block;font-size:20px;color:#7be36b}
+header .tot span{font-size:13px;color:var(--mut)}
+</style>
+<header>
+  <img class="logo" id="logo" src="logo.png" alt="Compass Catchup" hidden>
+  <svg class="logo" id="logoSvg" viewBox="0 0 100 100" aria-label="Compass Catchup"><circle cx="50" cy="50" r="48" fill="#E62523"/><circle cx="50" cy="50" r="38" fill="#929090"/><path d="M50 12v14l10 8" stroke="#555" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="55" y="31" width="10" height="16" rx="5" fill="#222"/><circle cx="48" cy="62" r="18" fill="#DC122E" stroke="#5a2a14" stroke-width="2.5"/><path d="M40 46l8 4 8-5-4 7h-8z" fill="#4FAC35" stroke="#2c6b1c" stroke-width="1.5"/><ellipse cx="42" cy="57" rx="4" ry="2.5" fill="#fff" opacity=".55"/></svg>
+  <div><h1>Mapa de Leonida</h1><p>Ruta de Randy · GTA VI · Cap. IV</p></div>
+  <div class="tot"><b id="totVal">$163,105</b><span id="totMi">— mi</span></div>
+</header>
+
+<style>
+#wrap{position:relative}
+#map{position:absolute;inset:0;background:#0b2a3a}
+.leaflet-container{font:inherit}
+#empty{position:absolute;inset:0;display:grid;place-items:center;z-index:500;padding:20px;text-align:center;background:radial-gradient(circle at 50% 40%,#123247,#0b0d12 70%)}
+#empty div{max-width:420px}
+#empty h2{font-size:28px;margin:0 0 8px;line-height:1.1}
+#empty p{color:var(--mut);margin:0 0 16px}
+#empty label{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:14px;background:var(--red);font-weight:600;cursor:pointer}
+#hud{position:absolute;top:10px;left:10px;right:10px;z-index:600;display:none;background:rgba(10,12,16,.92);border:1px solid var(--line);border-radius:14px;padding:10px 12px;gap:8px;align-items:center;flex-wrap:wrap}
+#hud.show{display:flex}
+#hud b{flex:1 1 180px;font-weight:600}
+.pin{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:3px solid #000;color:#0b0d12;font-weight:800;font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+.pin.done{opacity:.45}
+.pin.randy{width:40px;height:40px;background:#fff;color:#E62523;font-size:11px;border-color:#E62523}
+.wp{width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid #000}
+.lbl{background:#000;color:#fff;border:0;border-radius:8px;font-weight:600;padding:2px 8px}
+.leaflet-tooltip.lbl::before{display:none}
+</style>
+<main id="wrap">
+  <div id="map"></div>
+  <div id="empty"><div>
+    <h2>Carga el mapa de Leonida</h2>
+    <p>Elige la imagen del mapa que descargaste (JPG, PNG o WebP). Se guarda en este navegador; no se sube a ningún lado.</p>
+    <label for="file">Elegir imagen del mapa</label>
+    <input type="file" id="file" accept="image/*" hidden>
+  </div></div>
+  <div id="hud"><b id="hudTxt"></b><button id="hudUndo">Deshacer</button><button id="hudOk" class="on">Listo</button><button id="hudX">Cancelar</button></div>
+</main>
+
+<style>
+#sheet{background:var(--panel);border-top:1px solid var(--line);max-height:46vh;display:grid;grid-template-rows:auto 1fr}
+#tabs{display:flex;gap:6px;padding:8px 10px;overflow-x:auto}
+#tabs button{flex:none}
+#body{overflow-y:auto;padding:4px 10px 14px}
+#body.min{display:none}
+.nav{display:flex;gap:10px;align-items:center;background:#000;border-radius:14px;padding:10px 12px;margin:6px 0 10px}
+.nav .n{font-size:28px;font-weight:800;width:44px;text-align:center}
+.nav .t{flex:1}
+.nav .t b{display:block}
+.nav .t span{color:var(--mut);font-size:14px}
+.nav .d{text-align:end;font-weight:800;font-size:20px}
+.blk{margin:14px 0 4px;font-size:13px;font-weight:600;color:var(--mut)}
+.row{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.row .c{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#0b0d12;font-weight:800;font-size:13px}
+.row .nm b{font-weight:600}
+.row .nm small{display:block;color:var(--mut);font-size:13px}
+.row .act{display:flex;gap:6px;flex-wrap:wrap;justify-content:end}
+.row .act button{min-height:38px;padding:0 10px;font-size:14px}
+.row.done .nm b{text-decoration:line-through;color:var(--mut)}
+.val{color:#7be36b;font-weight:600}
+.tools{display:grid;gap:10px;padding-top:8px}
+.tools p{margin:0;color:var(--mut);font-size:14px}
+.tools .g{display:flex;gap:8px;flex-wrap:wrap}
+textarea{width:100%;min-height:110px;background:#0b0d12;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;font:13px/1.4 ui-monospace,monospace}
+#dlg{position:fixed;inset:0;z-index:2000;display:none;place-items:center;background:rgba(0,0,0,.6);padding:16px}
+#dlg.show{display:grid}
+#dlg form{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;width:min(420px,100%);display:grid;gap:10px}
+#dlg input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:#0b0d12;padding:0 10px;font-size:16px}
+</style>
+<section id="sheet">
+  <div id="tabs">
+    <button id="tNav" class="on">Navegar</button>
+    <button id="tList">Lista</button>
+    <button id="tRoutes">Rutas libres</button>
+    <button id="tTools">Mapa y escala</button>
+    <button id="tMin" aria-label="Ocultar panel">▾</button>
+  </div>
+  <div id="body"></div>
+</section>
+
+<div id="dlg"><form id="dlgF"><b id="dlgT"></b><span id="dlgP" style="color:var(--mut);font-size:14px"></span><input id="dlgI"><div style="display:flex;gap:8px;justify-content:end"><button type="button" id="dlgC">Cancelar</button><button class="on">Aceptar</button></div></form></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const BLK={A:['Southside · concesionarios (de día)','#ff4fa3'],B:['Bayside · Status Auto Imports','#ffb020'],C:['Crosstown · Downtown','#33d1ff'],D:['Ocean Beach (≈18:00)','#7be36b'],E:['Fuera de Vice City','#b48cff']};
+const CARS=[
+['A','Bravado Banshee','Sunrise Premium Autos, El Joven Blvd · solo de día',3150],
+['A','Gallivanter Baller ST-D','Concesionario Gallivanter, Southside',20200],
+['A','Pfister Growler','Marlin Motors, NE Southside',12100],
+['B','Grotti Itali RSX','Status Auto Imports / Rialto Islands',16600],
+['B','Buckingham Jubilee','Dentro de Status Auto Imports',15650],
+['B','Buckingham Windsor Drop','Atrás del showroom de Status Auto Imports',7100],
+['C',"'96 Pegassi Infernus",'Comisaría de Crosstown, piso 7 · código 5270',15600],
+['C','Benefactor Dubsta','Frente al club NINE1NINE, NE 7th St',5650],
+['D','Ocelot Jugular','Frente a BITE, Atlantic Ave',9650],
+['D','Ascot Paragon','The Banana Hole, Shore Dr ≈18:00 · alt. Chateau Cellerica',14755],
+['E','Pegassi Vitello','Villa en Flamingo Pkwy, Waning Sands',17150],
+['E','Bravado Gauntlet Hellfire','Nova Auto Junkyard, Hamlet · pandilla M7',9200],
+['E','Pegassi Tempesta','Grúa en NE 3rd St ≈13:00 · alt. Tallaloko',16300]
+].map((c,i)=>({id:'c'+(i+1),n:i+1,b:c[0],name:c[1],loc:c[2],val:c[3]}));
+
+const KEY='leonida-randy-v1';
+let S={randy:null,cars:{},free:[],mpp:null,cur:0};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const money=v=>'$'+v.toLocaleString('en-US');
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const car=id=>S.cars[id]||(S.cars[id]={pos:null,route:null,done:false});
+
+/* logo: usa logo.png si existe junto al sitio */
+const lg=$('logo');lg.onload=()=>{lg.hidden=false;$('logoSvg').remove()};lg.onerror=()=>lg.remove();
+
+/* mapa */
+const map=L.map('map',{crs:L.CRS.Simple,minZoom:-5,maxZoom:4,zoomSnap:.25,attributionControl:false});
+let overlay=null,dims=null;
+const layers=L.layerGroup().addTo(map);
+
+function db(){return new Promise((ok,no)=>{const r=indexedDB.open('leonida-map',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function putImg(blob){try{const d=await db();d.transaction('img','readwrite').objectStore('img').put(blob,'map')}catch(e){}}
+async function getImg(){try{const d=await db();return await new Promise(ok=>{const q=d.transaction('img').objectStore('img').get('map');q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)})}catch(e){return null}}
+
+function showMap(url){
+  const im=new Image();
+  im.onload=()=>{
+    dims=[im.naturalHeight,im.naturalWidth];
+    const b=[[0,0],dims];
+    if(overlay)overlay.remove();
+    overlay=L.imageOverlay(url,b).addTo(map);
+    map.setMaxBounds(L.latLngBounds(b).pad(.5));
+    map.fitBounds(b);
+    $('empty').style.display='none';
+    draw();
+  };
+  im.src=url;
+}
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;putImg(f);showMap(URL.createObjectURL(f))};
+(async()=>{
+  const b=await getImg();
+  if(b){showMap(URL.createObjectURL(b));return}
+  for(const n of ['mapa.webp','mapa.jpg','mapa.png']){
+    try{const r=await fetch(n);if(r.ok){showMap(URL.createObjectURL(await r.blob()));return}}catch(e){}
+  }
+})();
+
+/* distancia */
+const px=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const len=pts=>pts.slice(1).reduce((s,p,i)=>s+px(pts[i],p),0);
+const mi=p=>S.mpp?(p*S.mpp).toFixed(2)+' mi':'—';
+function carPath(c){const k=car(c.id);if(!S.randy||!k.pos)return null;return k.route?[S.randy,...k.route,k.pos]:[S.randy,k.pos]}
+function tripPx(c){const p=carPath(c);return p?2*len(p):0}
+
+/* dibujo */
+const icon=(cls,txt,bg)=>L.divIcon({className:'',html:`<div class="pin ${cls}" style="${bg?'background:'+bg:''}">${txt}</div>`,iconSize:[32,32],iconAnchor:[16,16]});
+function draw(){
+  layers.clearLayers();
+  if(!dims)return;
+  CARS.forEach((c,i)=>{
+    const p=carPath(c);if(!p)return;
+    const col=BLK[c.b][1],k=car(c.id),active=i===S.cur;
+    L.polyline(p,{color:'#000',weight:active?10:7,opacity:k.done?.2:.7}).addTo(layers);
+    L.polyline(p,{color:col,weight:active?6:4,opacity:k.done?.3:1,dashArray:k.route?null:'10 10'}).addTo(layers);
+  });
+  S.free.forEach(r=>{
+    if(r.pts.length<2)return;
+    L.polyline(r.pts,{color:'#fff',weight:5,dashArray:'2 8',lineCap:'round'}).addTo(layers)
+      .bindTooltip(esc(r.name)+' · '+mi(len(r.pts)),{className:'lbl',sticky:true});
+  });
+  CARS.forEach(c=>{
+    const k=car(c.id);if(!k.pos)return;
+    L.marker(k.pos,{icon:icon(k.done?'done':'',c.n,BLK[c.b][1]),draggable:true}).addTo(layers)
+      .bindTooltip(esc(c.name)+' · '+money(c.val),{className:'lbl',direction:'top',offset:[0,-14]})
+      .on('dragend',e=>{const l=e.target.getLatLng();k.pos=[l.lat,l.lng];save();render()})
+      .on('click',()=>{S.cur=c.n-1;save();tab='nav';render()});
+  });
+  if(S.randy){
+    L.marker(S.randy,{icon:L.divIcon({className:'',html:'<div class="pin randy">RANDY</div>',iconSize:[40,40],iconAnchor:[20,20]}),draggable:true,zIndexOffset:1000}).addTo(layers)
+      .bindTooltip('Garage de Randy · salida y entrega',{className:'lbl',direction:'top',offset:[0,-18]})
+      .on('dragend',e=>{const l=e.target.getLatLng();S.randy=[l.lat,l.lng];save();render()});
+  }
+  if(mode&&mode.pts.length){
+    L.polyline(mode.pts,{color:'#fff',weight:4}).addTo(layers);
+    mode.pts.forEach(p=>L.marker(p,{icon:L.divIcon({className:'',html:'<div class="wp"></div>',iconSize:[12,12],iconAnchor:[6,6]})}).addTo(layers));
+  }
+}
+
+/* modos de toque */
+let mode=null;
+function setMode(m){mode=m;$('hud').classList.toggle('show',!!m);if(m)hud();draw()}
+function hud(){
+  const t=mode.type;let s='';
+  if(t==='randy')s='Toca el mapa donde está el garage de Randy';
+  else if(t==='place')s='Toca el mapa donde está: '+mode.car.name;
+  else if(t==='route'){const p=[S.randy,...mode.pts,car(mode.car.id).pos];s=`Toca la ruta por las calles hacia ${mode.car.name} · ida ${mi(len(p))}`}
+  else if(t==='free')s=`Ruta "${mode.name}": toca cada punto · ${mi(len(mode.pts))}`;
+  else if(t==='cal')s=mode.pts.length?'Ahora toca el punto B':'Escala: toca el punto A';
+  $('hudTxt').textContent=s;
+  const multi=t==='route'||t==='free';
+  $('hudUndo').hidden=!multi;$('hudOk').hidden=!multi;
+}
+map.on('click',e=>{
+  if(!mode||!dims)return;
+  const p=[e.latlng.lat,e.latlng.lng];
+  if(mode.type==='randy'){S.randy=p;save();setMode(null);render();return}
+  if(mode.type==='place'){car(mode.car.id).pos=p;save();setMode(null);render();return}
+  if(mode.type==='cal'){
+    mode.pts.push(p);
+    if(mode.pts.length===2){const d=px(...mode.pts);setMode(null);
+      ask('Calibrar escala','¿Cuántas millas hay entre A y B? Usa la distancia que marque el GPS del juego.','0.5',v=>{const n=parseFloat(v);if(n>0){S.mpp=n/d;save();render()}})}
+    else{hud();draw()}
+    return;
+  }
+  mode.pts.push(p);hud();draw();
+});
+$('hudUndo').onclick=()=>{mode.pts.pop();hud();draw()};
+$('hudX').onclick=()=>setMode(null);
+$('hudOk').onclick=()=>{
+  if(mode.type==='route'){car(mode.car.id).route=mode.pts.slice()}
+  if(mode.type==='free'&&mode.pts.length>1){S.free.push({name:mode.name,pts:mode.pts.slice()})}
+  save();setMode(null);render();
+};
+
+/* diálogo */
+let dlgCb=null;
+function ask(t,p,v,cb){$('dlgT').textContent=t;$('dlgP').textContent=p;$('dlgI').value=v;dlgCb=cb;$('dlg').classList.add('show');$('dlgI').focus()}
+$('dlgF').onsubmit=e=>{e.preventDefault();$('dlg').classList.remove('show');dlgCb&&dlgCb($('dlgI').value)};
+$('dlgC').onclick=()=>$('dlg').classList.remove('show');
+
+/* panel */
+let tab='nav';
+const TABS={nav:'tNav',list:'tList',routes:'tRoutes',tools:'tTools'};
+Object.entries(TABS).forEach(([k,id])=>$(id).onclick=()=>{tab=k;$('body').classList.remove('min');render()});
+$('tMin').onclick=()=>{$('body').classList.toggle('min');$('tMin').textContent=$('body').classList.contains('min')?'▴':'▾';setTimeout(()=>map.invalidateSize(),50)};
+
+function need(){
+  if(!dims)return '<p class="blk">Primero carga la imagen del mapa.</p>';
+  if(!S.randy)return '<div class="tools"><p>Marca el punto de partida: el garage de Randy (Leonida Auto World, Balsero).</p><div class="g"><button class="on" data-a="randy">Marcar garage de Randy</button></div></div>';
+  return '';
+}
+function navHTML(){
+  const n=need();if(n)return n;
+  const c=CARS[S.cur],k=car(c.id),t=tripPx(c);
+  let h=`<div class="nav"><div class="n" style="color:${BLK[c.b][1]}">${c.n}</div><div class="t"><b>${esc(c.name)}</b><span>${esc(c.loc)}</span></div><div class="d">${k.pos?mi(t):'—'}<br><span class="val" style="font-size:15px">${money(c.val)}</span></div></div>`;
+  h+='<div class="tools"><div class="g">';
+  h+=`<button data-a="prev">◀ Anterior</button><button data-a="next">Siguiente ▶</button>`;
+  h+=k.pos?`<button data-a="focus" data-id="${c.id}">Ver ruta</button><button data-a="route" data-id="${c.id}">${k.route?'Retrazar':'Trazar'} por calles</button><button data-a="done" data-id="${c.id}" class="${k.done?'':'on'}">${k.done?'Desmarcar':'Vendido ✓'}</button>`
+    :`<button class="on" data-a="place" data-id="${c.id}">Colocar pin en el mapa</button>`;
+  h+='</div>';
+  h+=`<p>Ida y vuelta desde el garage. ${k.route?'Ruta trazada por calles.':'Línea punteada = distancia en línea recta; traza la ruta por calles para una medida real.'}${S.mpp?'':' Calibra la escala en "Mapa y escala" para ver millas.'}</p></div>`;
+  return h;
+}
+function listHTML(){
+  let h='',last='';
+  CARS.forEach(c=>{
+    if(c.b!==last){h+=`<div class="blk">Bloque ${c.b} · ${BLK[c.b][0]}</div>`;last=c.b}
+    const k=car(c.id);
+    h+=`<div class="row ${k.done?'done':''}"><div class="c" style="background:${BLK[c.b][1]}">${c.n}</div><div class="nm"><b>${esc(c.name)}</b> <span class="val">${money(c.val)}</span><small>${esc(c.loc)}${k.pos&&S.mpp?' · '+mi(tripPx(c)):''}</small></div><div class="act">${dims&&S.randy?`<button data-a="${k.pos?'go':'place'}" data-id="${c.id}">${k.pos?'Ir':'Colocar'}</button>`:''}<button data-a="done" data-id="${c.id}">${k.done?'↺':'✓'}</button></div></div>`;
+  });
+  const tot=CARS.reduce((s,c)=>s+c.val,0),got=CARS.filter(c=>car(c.id).done).reduce((s,c)=>s+c.val,0);
+  h+=`<div class="nav" style="margin-top:14px"><div class="t"><b>Total estimado (pago base)</b><span>Cobrado: ${money(got)} · + bono de hasta $10,000 por auto intacto</span></div><div class="d val">${money(tot)}</div></div>`;
+  h+='<div class="tools"><div class="g"><button data-a="wa">Copiar lista para WhatsApp</button></div></div>';
+  return h;
+}
+function routesHTML(){
+  if(!dims)return need();
+  let h='<div class="tools"><p>Traza cualquier ruta de un lugar a otro tocando el mapa punto por punto. Se mide en millas con tu escala.</p><div class="g"><button class="on" data-a="free">Nueva ruta</button></div></div>';
+  S.free.forEach((r,i)=>h+=`<div class="row"><div class="c" style="background:#fff">${i+1}</div><div class="nm"><b>${esc(r.name)}</b><small>${mi(len(r.pts))} · ${r.pts.length} puntos</small></div><div class="act"><button data-a="fgo" data-i="${i}">Ver</button><button data-a="fdel" data-i="${i}">Borrar</button></div></div>`);
+  return h;
+}
+function toolsHTML(){
+  return `<div class="tools">
+  <p>Escala actual: ${S.mpp?'1 px = '+S.mpp.toFixed(5)+' mi':'sin calibrar'}. Toca dos puntos y escribe las millas entre ellos (por ejemplo, la distancia que marca el GPS del juego).</p>
+  <div class="g"><button data-a="cal" class="on">Calibrar escala</button><button data-a="randy">Mover garage de Randy</button><label for="file" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer">Cambiar imagen del mapa</label></div>
+  <p>Respaldo: copia tus pines y rutas para guardarlos o pasarlos a otro dispositivo, o pega un respaldo y toca Importar.</p>
+  <textarea id="bk" spellcheck="false"></textarea>
+  <div class="g"><button data-a="exp">Copiar respaldo</button><button data-a="imp">Importar</button><button data-a="reset">Borrar todo</button></div>
+  </div>`;
+}
+function render(){
+  Object.entries(TABS).forEach(([k,id])=>$(id).classList.toggle('on',k===tab));
+  $('body').innerHTML=tab==='nav'?navHTML():tab==='list'?listHTML():tab==='routes'?routesHTML():toolsHTML();
+  const done=CARS.filter(c=>car(c.id).done).length;
+  const pxTot=CARS.filter(c=>!car(c.id).done).reduce((s,c)=>s+tripPx(c),0);
+  $('totVal').textContent=money(CARS.filter(c=>!car(c.id).done).reduce((s,c)=>s+c.val,0));
+  $('totMi').textContent=(S.mpp&&pxTot?mi(pxTot)+' · ':'')+(13-done)+' pendientes';
+  draw();
+}
+function focusCar(c){const p=carPath(c)||[car(c.id).pos];if(p&&p[0])map.fitBounds(L.latLngBounds(p).pad(.3))}
+async function copy(t,btn){try{await navigator.clipboard.writeText(t);btn.textContent='¡Copiado!'}catch(e){$('bk')?($('bk').value=t):0;btn.textContent='Copia el texto manualmente'}}
+
+$('body').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const a=b.dataset.a,c=CARS.find(x=>x.id===b.dataset.id);
+  if(a==='randy')setMode({type:'randy',pts:[]});
+  if(a==='place')setMode({type:'place',car:c,pts:[]});
+  if(a==='route')setMode({type:'route',car:c,pts:[]});
+  if(a==='done'){car(c.id).done=!car(c.id).done;if(tab==='nav'&&car(c.id).done&&S.cur<12)S.cur++;save();render()}
+  if(a==='prev'){S.cur=(S.cur+12)%13;save();render();focusCar(CARS[S.cur])}
+  if(a==='next'){S.cur=(S.cur+1)%13;save();render();focusCar(CARS[S.cur])}
+  if(a==='focus')focusCar(c);
+  if(a==='go'){S.cur=c.n-1;tab='nav';save();render();focusCar(c)}
+  if(a==='free')ask('Nueva ruta','Ponle nombre a la ruta','Ruta '+(S.free.length+1),v=>setMode({type:'free',name:v||'Ruta',pts:[]}));
+  if(a==='fgo'){const r=S.free[b.dataset.i];map.fitBounds(L.latLngBounds(r.pts).pad(.3))}
+  if(a==='fdel'){S.free.splice(b.dataset.i,1);save();render()}
+  if(a==='cal')setMode({type:'cal',pts:[]});
+  if(a==='exp')copy(JSON.stringify(S),b);
+  if(a==='imp'){try{S=Object.assign({randy:null,cars:{},free:[],mpp:null,cur:0},JSON.parse($('bk').value));save();render()}catch(err){b.textContent='Respaldo no válido'}}
+  if(a==='reset')ask('Borrar todo','Escribe BORRAR para quitar pines, rutas y escala (el mapa se queda).','',v=>{if(v.trim().toUpperCase()==='BORRAR'){S={randy:null,cars:{},free:[],mpp:null,cur:0};save();render()}});
+  if(a==='wa'){
+    const em=['1️⃣','2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣','9️⃣','🔟','1️⃣1️⃣','1️⃣2️⃣','1️⃣3️⃣'],ic={A:'🌞',B:'🏬',C:'🏙️',D:'🌅',E:'🛣️'};
+    let t='🚗💰 LISTA DE RANDY – GTA VI (Cap. IV)\n🏁 Salida y entrega: Garage de Randy (Balsero)\n',last='';
+    CARS.forEach((c,i)=>{if(c.b!==last){t+=`\n${ic[c.b]} BLOQUE ${c.b} – ${BLK[c.b][0]}\n`;last=c.b}t+=`${em[i]} ${c.name} – ${money(c.val)}${car(c.id).done?' ✅':''}\n`});
+    t+=`\n💵 TOTAL ESTIMADO: ${money(CARS.reduce((s,c)=>s+c.val,0))}\n✨ + bono de hasta $10,000 por auto si llega intacto`;
+    copy(t,b);
+  }
+};
+render();
+new ResizeObserver(()=>map.invalidateSize()).observe($('map'));
+}
+</script>
+</body>
+</html>
