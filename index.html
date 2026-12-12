@@ -3,355 +3,307 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mapa de Leonida · Ruta de Randy</title>
-<meta name="claude:search" content="Mapa interactivo de Leonida para trazar rutas con zoom, pines numerados y distancias en millas, al estilo de un navegador GPS. Incluye la lista de robos de autos de Randy en orden, con su valor y total. Se carga la imagen del mapa, se calibra la escala y se dibujan rutas tocando la pantalla.">
+<title>Mapa de Leonida · Compass Catchup</title>
+<meta name="claude:search" content="Mapa interactivo de Leonida al estilo de un mapa de fans de GTA VI, con zoom, búsqueda, categorías y pines con fichas. Muestra la lista de autos de Randy en orden, las rutas desde su garage, distancias en millas y el progreso de ventas. Tema oscuro con rojo y jitomate de Compass Catchup.">
 <link rel="artifact-thumbnail" href="og.png">
-<meta property="og:title" content="Mapa de Leonida · Ruta de Randy">
-<meta property="og:description" content="13 autos, rutas en orden y $163,105 estimados. GTA VI · Capítulo IV · Compass Catchup">
+<meta property="og:title" content="Mapa de Leonida · Compass Catchup">
+<meta property="og:description" content="Mapa interactivo de GTA VI: la lista de Randy con rutas, millas y $163,105 estimados.">
 <meta property="og:image" content="https://compasscatchup-cmyk.github.io/mapa-leonida/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&family=Press+Start+2P&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#0d0f14;--panel:#161a22;--line:#2a303c;--ink:#f3f3f0;--mut:#9aa1ad;--red:#E62523;--tom:#DC122E;--leaf:#4FAC35;--gray:#929090;--navy:#1f3a68}
+:root{color-scheme:dark;--bg:#0b0c10;--panel:#14161c;--card:#1c1f27;--line:#2b303b;--ink:#f4f3ef;--mut:#9aa1ad;--red:#E62523;--tom:#DC122E;--leaf:#4FAC35;--gray:#929090;--ok:#7be36b}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto}
-button,input,select{font:inherit;color:inherit}
-button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:#202633;padding:0 14px;cursor:pointer}
-button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto 1fr}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer}
 button.on{background:var(--red);border-color:var(--red)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-header{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#000;border-bottom:3px solid var(--red)}
-header .logo{width:46px;height:46px;flex:none}
-header h1{font-size:20px;line-height:1.05;margin:0;font-weight:800}
-header p{margin:2px 0 0;color:var(--mut);font-size:13px}
-header .tot{margin-inline-start:auto;text-align:end}
-header .tot b{display:block;font-size:20px;color:#7be36b}
-header .tot span{font-size:13px;color:var(--mut)}
+header{display:flex;align-items:center;gap:12px;padding:8px 14px;background:#000;border-bottom:3px solid var(--red);z-index:10}
+header .logo{width:44px;height:44px;flex:none}
+header h1{margin:0;font-size:19px;line-height:1.05;font-weight:800}
+header p{margin:2px 0 0;font:9px/1.4 "Press Start 2P",monospace;color:var(--gray)}
+header .prog{margin-inline-start:auto;text-align:end}
+header .prog b{display:block;font-size:19px;color:var(--ok)}
+header .prog span{font-size:13px;color:var(--mut)}
 </style>
 <header>
   <img class="logo" id="logo" src="logo.png" alt="Compass Catchup" hidden>
-  <svg class="logo" id="logoSvg" viewBox="0 0 100 100" aria-label="Compass Catchup"><circle cx="50" cy="50" r="48" fill="#E62523"/><circle cx="50" cy="50" r="38" fill="#929090"/><path d="M50 12v14l10 8" stroke="#555" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="55" y="31" width="10" height="16" rx="5" fill="#222"/><circle cx="48" cy="62" r="18" fill="#DC122E" stroke="#5a2a14" stroke-width="2.5"/><path d="M40 46l8 4 8-5-4 7h-8z" fill="#4FAC35" stroke="#2c6b1c" stroke-width="1.5"/><ellipse cx="42" cy="57" rx="4" ry="2.5" fill="#fff" opacity=".55"/></svg>
-  <div><h1>Mapa de Leonida</h1><p>Ruta de Randy · GTA VI · Cap. IV</p></div>
-  <div class="tot"><b id="totVal">$163,105</b><span id="totMi">— mi</span></div>
+  <svg class="logo" id="logoSvg" viewBox="0 0 100 100" aria-label="Compass Catchup"><circle cx="50" cy="50" r="48" fill="#E62523" stroke="#030405" stroke-width="3"/><circle cx="50" cy="50" r="35" fill="#929090" stroke="#030405" stroke-width="3"/><path d="M48 16v14l12 8" stroke="#555" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="55" y="34" width="12" height="18" rx="6" fill="#222"/><circle cx="47" cy="62" r="17" fill="#DC122E" stroke="#5a2a14" stroke-width="3"/><path d="M38 48l9 5 9-5-4 7h-10z" fill="#4FAC35"/><ellipse cx="41" cy="57" rx="4" ry="2.5" fill="#fff" opacity=".55"/></svg>
+  <div><h1>Mapa de Leonida</h1><p>COMPASS CATCHUP</p></div>
+  <div class="prog"><b id="pVal">$163,105</b><span id="pTxt">0 de 13 vendidos</span></div>
 </header>
 
 <style>
-#wrap{position:relative}
-#map{position:absolute;inset:0;background:#0b2a3a}
+main{position:relative}
+#map{position:absolute;inset:0;background:#fff}
 .leaflet-container{font:inherit}
-#empty{position:absolute;inset:0;display:grid;place-items:center;z-index:500;padding:20px;text-align:center;background:radial-gradient(circle at 50% 40%,#123247,#0b0d12 70%)}
-#empty div{max-width:420px}
-#empty h2{font-size:28px;margin:0 0 8px;line-height:1.1}
-#empty p{color:var(--mut);margin:0 0 16px}
-#empty label{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:14px;background:var(--red);font-weight:600;cursor:pointer}
-#hud{position:absolute;top:10px;left:10px;right:10px;z-index:600;display:none;background:rgba(10,12,16,.92);border:1px solid var(--line);border-radius:14px;padding:10px 12px;gap:8px;align-items:center;flex-wrap:wrap}
-#hud.show{display:flex}
-#hud b{flex:1 1 180px;font-weight:600}
-.pin{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:3px solid #000;color:#0b0d12;font-weight:800;font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,.6)}
-.pin.done{opacity:.45}
-.pin.randy{width:40px;height:40px;background:#fff;color:#E62523;font-size:11px;border-color:#E62523}
-.wp{width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid #000}
-.lbl{background:#000;color:#fff;border:0;border-radius:8px;font-weight:600;padding:2px 8px}
+#search{position:absolute;top:10px;left:10px;right:62px;z-index:900;max-width:460px}
+#search input{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:rgba(11,12,16,.94);padding:0 14px;font-size:16px}
+#results{margin-top:6px;background:rgba(11,12,16,.96);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:none}
+#results button{display:flex;width:100%;border:0;border-radius:0;background:none;text-align:start;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+.dot{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none;color:#0b0c10;font-weight:800;font-size:12px}
+.pin{display:grid;place-items:center;width:34px;height:34px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);border:3px solid #000;box-shadow:0 3px 8px rgba(0,0,0,.45)}
+.pin i{transform:rotate(45deg);font-style:normal;font-weight:800;font-size:14px;color:#0b0c10}
+.pin.done{filter:grayscale(1);opacity:.55}
+.pin.sel{outline:4px solid #fff}
+.pin.randy{width:44px;height:44px;background:#E62523;border-color:#030405}
+.pin.randy i{color:#fff;font:10px "Press Start 2P",monospace}
+.pin.alt{width:24px;height:24px;background:#fff;border-width:2px}
+.pin.alt i{font-size:10px}
+.lbl{background:#000;color:#fff;border:0;border-radius:8px;font-weight:600;padding:3px 8px;box-shadow:none}
 .leaflet-tooltip.lbl::before{display:none}
+#scale{position:absolute;left:12px;bottom:12px;z-index:800;background:rgba(0,0,0,.8);border-radius:8px;padding:4px 8px;font-size:13px}
+#scale div{height:6px;border:2px solid #fff;border-top:0;margin-top:2px}
+#hud{position:absolute;left:10px;right:10px;top:68px;z-index:950;display:none;gap:8px;align-items:center;flex-wrap:wrap;background:rgba(11,12,16,.95);border:1px solid var(--red);border-radius:14px;padding:8px 12px;max-width:460px}
+#hud.show{display:flex}
+#hud b{flex:1 1 160px}
 </style>
-<main id="wrap">
+<main>
   <div id="map"></div>
-  <div id="empty"><div>
-    <h2>Carga el mapa de Leonida</h2>
-    <p>Elige la imagen del mapa que descargaste (JPG, PNG o WebP). Se guarda en este navegador; no se sube a ningún lado.</p>
-    <label for="file">Elegir imagen del mapa</label>
-    <input type="file" id="file" accept="image/*" hidden>
-  </div></div>
-  <div id="hud"><b id="hudTxt"></b><button id="hudUndo">Deshacer</button><button id="hudOk" class="on">Listo</button><button id="hudX">Cancelar</button></div>
+  <div id="search"><input id="q" type="search" placeholder="Buscar auto, zona o lugar…" autocomplete="off"><div id="results"></div></div>
+  <div id="hud"><b id="hudT"></b><button id="hudU">Deshacer</button><button id="hudX" class="on">Terminar</button></div>
+  <div id="scale"><span id="scT"></span><div id="scB"></div></div>
 </main>
 
 <style>
-#sheet{background:var(--panel);border-top:1px solid var(--line);max-height:46vh;display:grid;grid-template-rows:auto 1fr}
-#tabs{display:flex;gap:6px;padding:8px 10px;overflow-x:auto}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:1000;background:var(--panel);border-top:1px solid var(--line);border-radius:18px 18px 0 0;max-height:46vh;display:grid;grid-template-rows:auto auto 1fr;box-shadow:0 -10px 30px rgba(0,0,0,.4);transition:transform .25s}
+#sheet.min{transform:translateY(calc(100% - 64px))}
+@media(min-width:900px){#sheet{left:auto;right:14px;bottom:14px;top:82px;width:400px;max-height:none;border-radius:18px;border:1px solid var(--line)}#sheet.min{transform:none}}
+#grab{display:flex;align-items:center;gap:8px;padding:8px 12px 4px}
+#grab .h{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto}
+#tabs{display:flex;gap:6px;padding:4px 12px 8px;overflow-x:auto}
 #tabs button{flex:none}
-#body{overflow-y:auto;padding:4px 10px 14px}
-#body.min{display:none}
-.nav{display:flex;gap:10px;align-items:center;background:#000;border-radius:14px;padding:10px 12px;margin:6px 0 10px}
-.nav .n{font-size:28px;font-weight:800;width:44px;text-align:center}
-.nav .t{flex:1}
-.nav .t b{display:block}
-.nav .t span{color:var(--mut);font-size:14px}
-.nav .d{text-align:end;font-weight:800;font-size:20px}
+#body{overflow-y:auto;padding:0 12px 16px}
+.card{background:#000;border-radius:16px;padding:14px;margin:4px 0 12px;display:grid;gap:8px}
+.card .top{display:flex;gap:12px;align-items:center}
+.card .num{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font:16px "Press Start 2P",monospace;color:#0b0c10;flex:none}
+.card h2{margin:0;font-size:21px;line-height:1.1}
+.card .sub{color:var(--mut);font-size:14px}
+.card .money{font-size:26px;font-weight:800;color:var(--ok)}
+.card ul{margin:0;padding-inline-start:18px;color:#d9dce2;font-size:15px}
+.card .g,.g{display:flex;gap:8px;flex-wrap:wrap}
 .blk{margin:14px 0 4px;font-size:13px;font-weight:600;color:var(--mut)}
-.row{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.row .c{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#0b0d12;font-weight:800;font-size:13px}
-.row .nm b{font-weight:600}
-.row .nm small{display:block;color:var(--mut);font-size:13px}
-.row .act{display:flex;gap:6px;flex-wrap:wrap;justify-content:end}
-.row .act button{min-height:38px;padding:0 10px;font-size:14px}
-.row.done .nm b{text-decoration:line-through;color:var(--mut)}
-.val{color:#7be36b;font-weight:600}
-.tools{display:grid;gap:10px;padding-top:8px}
-.tools p{margin:0;color:var(--mut);font-size:14px}
-.tools .g{display:flex;gap:8px;flex-wrap:wrap}
-textarea{width:100%;min-height:110px;background:#0b0d12;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;font:13px/1.4 ui-monospace,monospace}
-#dlg{position:fixed;inset:0;z-index:2000;display:none;place-items:center;background:rgba(0,0,0,.6);padding:16px}
-#dlg.show{display:grid}
-#dlg form{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;width:min(420px,100%);display:grid;gap:10px}
-#dlg input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:#0b0d12;padding:0 10px;font-size:16px}
+.row{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.row b{font-weight:600}
+.row small{display:block;color:var(--mut);font-size:13px}
+.row.done b{text-decoration:line-through;color:var(--mut)}
+.row .v{color:var(--ok);font-weight:600;font-size:15px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chips button{min-height:36px;font-size:14px;padding:0 10px}
+.tot{display:flex;justify-content:space-between;align-items:center;background:#000;border-radius:14px;padding:12px 14px;margin-top:12px}
+.tot b{font-size:24px;color:var(--ok)}
+.note{color:var(--mut);font-size:14px;margin:8px 0}
 </style>
 <section id="sheet">
-  <div id="tabs">
-    <button id="tNav" class="on">Navegar</button>
-    <button id="tList">Lista</button>
-    <button id="tRoutes">Rutas libres</button>
-    <button id="tTools">Mapa y escala</button>
-    <button id="tMin" aria-label="Ocultar panel">▾</button>
-  </div>
+  <div id="grab"><div class="h"></div></div>
+  <div id="tabs"><button id="tRuta" class="on">Ruta de Randy</button><button id="tMedir">Medir</button><button id="tInfo">Info</button><button id="tMin" aria-label="Minimizar panel">▾</button></div>
   <div id="body"></div>
 </section>
-
-<div id="dlg"><form id="dlgF"><b id="dlgT"></b><span id="dlgP" style="color:var(--mut);font-size:14px"></span><input id="dlgI"><div style="display:flex;gap:8px;justify-content:end"><button type="button" id="dlgC">Cancelar</button><button class="on">Aceptar</button></div></form></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
-const BLK={A:['Southside · concesionarios (de día)','#ff4fa3'],B:['Bayside · Status Auto Imports','#ffb020'],C:['Crosstown · Downtown','#33d1ff'],D:['Ocean Beach (≈18:00)','#7be36b'],E:['Fuera de Vice City','#b48cff']};
+const W=5775,H=7900,NZ=3,PXMI=600;
+const BLK={A:['Southside · concesionarios','#ff4fa3','De día (14:00–17:00)'],B:['Bayside · Status Auto Imports','#ffb020','Tarde'],C:['Crosstown · Downtown','#33d1ff','Tarde'],D:['Ocean Beach','#7be36b','Atardecer (≈18:00)'],E:['Fuera de Vice City','#b48cff','Al final, viajes largos']};
+const RANDY={name:'Garage de Randy',loc:'Leonida Auto World, Balsero',px:[3420,3990]};
 const CARS=[
-['A','Bravado Banshee','Sunrise Premium Autos, El Joven Blvd · solo de día',3150],
-['A','Gallivanter Baller ST-D','Concesionario Gallivanter, Southside',20200],
-['A','Pfister Growler','Marlin Motors, NE Southside',12100],
-['B','Grotti Itali RSX','Status Auto Imports / Rialto Islands',16600],
-['B','Buckingham Jubilee','Dentro de Status Auto Imports',15650],
-['B','Buckingham Windsor Drop','Atrás del showroom de Status Auto Imports',7100],
-['C',"'96 Pegassi Infernus",'Comisaría de Crosstown, piso 7 · código 5270',15600],
-['C','Benefactor Dubsta','Frente al club NINE1NINE, NE 7th St',5650],
-['D','Ocelot Jugular','Frente a BITE, Atlantic Ave',9650],
-['D','Ascot Paragon','The Banana Hole, Shore Dr ≈18:00 · alt. Chateau Cellerica',14755],
-['E','Pegassi Vitello','Villa en Flamingo Pkwy, Waning Sands',17150],
-['E','Bravado Gauntlet Hellfire','Nova Auto Junkyard, Hamlet · pandilla M7',9200],
-['E','Pegassi Tempesta','Grúa en NE 3rd St ≈13:00 · alt. Tallaloko',16300]
-].map((c,i)=>({id:'c'+(i+1),n:i+1,b:c[0],name:c[1],loc:c[2],val:c[3]}));
+['A','Bravado Banshee','Sunrise Premium Autos, El Joven Blvd',3150,[3640,5040],['Solo está de día en el showroom.','Sal atravesando el vidrio del aparador.','Alternativa: frente al Sweetbay Inn, Capri, hacia las 3:00.']],
+['A','Gallivanter Baller ST-D','Concesionario Gallivanter, Southside',20200,[3580,5110],['También aparece junto a casas grandes de Capri.','Es de los que mejor pagan de la lista.']],
+['A','Pfister Growler','Marlin Motors, NE Southside',12100,[3700,5000],['Alternativa: estacionamiento de Fig St hacia las 17:00.']],
+['B','Grotti Itali RSX','Status Auto Imports, Bayside',16600,[4065,3700],['Alternativa: casas de Vespucci Island (Rialto Islands).']],
+['B','Buckingham Jubilee','Dentro de Status Auto Imports, Bayside',15650,[4095,3735],['Alternativa: entradas de casas en Belville.']],
+['B','Buckingham Windsor Drop','Atrás del showroom de Status Auto Imports',7100,[4040,3745],['Escanéalo con WAiNK para confirmar que Randy lo quiere.','Alternativa: frente al Y Hotel, Washington Beach.']],
+['C',"'96 Pegassi Infernus",'Comisaría de Crosstown, piso 7',15600,[4010,3950],['Código de la puerta lateral: 5270.','Usa el elevador amarillo de la esquina suroeste.','Sal por la rampa del techo y no frenes: trae rastreador.']],
+['C','Benefactor Dubsta','Frente al club NINE1NINE, NE 7th St, Downtown',5650,[4060,4190],['Alternativa: N-X 94 Vice Car Repair, cerca de VCIA.']],
+['D','Ocelot Jugular','Frente a BITE, Atlantic Ave, norte de Ocean Beach',9650,[4930,4010],['Alternativa: estacionamiento de Forbes Marine, Waning Sands.']],
+['D','Ascot Paragon','The Banana Hole, Shore Dr, Ocean Beach',14755,[4890,4220],['Aparece hacia las 18:00.','Si no está: casa junto a la pista de Chateau Cellerica (pin "P").']],
+['E','Pegassi Vitello','Villa en Flamingo Pkwy, Waning Sands',17150,[4430,2720],['Usa el garaje más cercano a la casa, a la derecha.','Brinca la barda.']],
+['E','Bravado Gauntlet Hellfire','Nova Auto Junkyard, Galerina St, Hamlet',9200,[3300,5540],['Pandilla M7: atacan en cuanto te ven.','Entra por el norte. Caja fuerte: 7777.']],
+['E','Pegassi Tempesta','Tallaloko Lakeside Resort, East Lummox County',16300,[3500,1500],['Segunda cabaña pasando las canchas de tenis.','Entra por el hueco del arroyo en la barda.','Más fácil: evento de grúa en NE 3rd St, Vice City, ≈13:00.']]
+].map((c,i)=>({id:'c'+(i+1),n:i+1,b:c[0],name:c[1],loc:c[2],val:c[3],px:c[4],tips:c[5]}));
+const ALTS=[{id:'p',name:'Alternativa del Ascot Paragon',loc:'Chateau Cellerica, norte de Belville',px:[3650,3000],t:'P'}];
 
-const KEY='leonida-randy-v1';
-let S={randy:null,cars:{},free:[],mpp:null,cur:0};
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s)S=Object.assign(S,s)}catch(e){}
+const KEY='cc-leonida-v2';
+let S={done:{},moved:{},cur:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const money=v=>'$'+v.toLocaleString('en-US');
-const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const car=id=>S.cars[id]||(S.cars[id]={pos:null,route:null,done:false});
+const pxOf=c=>S.moved[c.id]||c.px;
 
-/* logo: usa logo.png si existe junto al sitio */
 const lg=$('logo');lg.onload=()=>{lg.hidden=false;$('logoSvg').remove()};lg.onerror=()=>lg.remove();
 
-/* mapa */
-const map=L.map('map',{crs:L.CRS.Simple,minZoom:-5,maxZoom:4,zoomSnap:.25,attributionControl:false});
-let overlay=null,dims=null;
-const layers=L.layerGroup().addTo(map);
+/* mapa por mosaicos */
+const map=L.map('map',{crs:L.CRS.Simple,minZoom:-1.5,maxZoom:5,zoomSnap:.25,zoomDelta:.5,attributionControl:false,zoomControl:false});
+const ll=p=>map.unproject(p,NZ);
+const toPx=l=>{const p=map.project(l,NZ);return[p.x,p.y]};
+const bounds=L.latLngBounds(ll([0,H]),ll([W,0]));
+L.tileLayer('t/{z}-{x}-{y}.webp',{tileSize:1024,minNativeZoom:0,maxNativeZoom:NZ,minZoom:-1.5,maxZoom:5,noWrap:true,bounds}).addTo(map);
+map.setMaxBounds(bounds.pad(.15));
+L.control.zoom({position:'topright'}).addTo(map);
+map.fitBounds(L.latLngBounds(ll([3000,3200]),ll([5200,5700])));
 
-function db(){return new Promise((ok,no)=>{const r=indexedDB.open('leonida-map',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
-async function putImg(blob){try{const d=await db();d.transaction('img','readwrite').objectStore('img').put(blob,'map')}catch(e){}}
-async function getImg(){try{const d=await db();return await new Promise(ok=>{const q=d.transaction('img').objectStore('img').get('map');q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)})}catch(e){return null}}
+const miles=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])/PXMI;
+const fmt=m=>m<10?m.toFixed(1):Math.round(m).toString();
 
-function showMap(url){
-  const im=new Image();
-  im.onload=()=>{
-    dims=[im.naturalHeight,im.naturalWidth];
-    const b=[[0,0],dims];
-    if(overlay)overlay.remove();
-    overlay=L.imageOverlay(url,b).addTo(map);
-    map.setMaxBounds(L.latLngBounds(b).pad(.5));
-    map.fitBounds(b);
-    $('empty').style.display='none';
-    draw();
-  };
-  im.src=url;
+/* escala */
+function scale(){
+  const pxPerMi=PXMI*Math.pow(2,map.getZoom()-NZ);
+  let m=[0.25,0.5,1,2,5,10].find(v=>v*pxPerMi>=70)||10;
+  $('scB').style.width=(m*pxPerMi)+'px';$('scT').textContent=m+' mi';
 }
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;putImg(f);showMap(URL.createObjectURL(f))};
-(async()=>{
-  const b=await getImg();
-  if(b){showMap(URL.createObjectURL(b));return}
-  for(const n of ['mapa.webp','mapa.jpg','mapa.png']){
-    try{const r=await fetch(n);if(r.ok){showMap(URL.createObjectURL(await r.blob()));return}}catch(e){}
-  }
-})();
+map.on('zoomend',scale);scale();
 
-/* distancia */
-const px=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
-const len=pts=>pts.slice(1).reduce((s,p,i)=>s+px(pts[i],p),0);
-const mi=p=>S.mpp?(p*S.mpp).toFixed(2)+' mi':'—';
-function carPath(c){const k=car(c.id);if(!S.randy||!k.pos)return null;return k.route?[S.randy,...k.route,k.pos]:[S.randy,k.pos]}
-function tripPx(c){const p=carPath(c);return p?2*len(p):0}
-
-/* dibujo */
-const icon=(cls,txt,bg)=>L.divIcon({className:'',html:`<div class="pin ${cls}" style="${bg?'background:'+bg:''}">${txt}</div>`,iconSize:[32,32],iconAnchor:[16,16]});
+/* capas */
+const routeL=L.layerGroup().addTo(map),pinL=L.layerGroup().addTo(map),measL=L.layerGroup().addTo(map);
+let showAll=true,filter=new Set(Object.keys(BLK));
+function curve(a,b){
+  const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=b[0]-a[0],dy=b[1]-a[1],k=.18;
+  const cx=mx-dy*k,cy=my+dx*k,pts=[];
+  for(let t=0;t<=1.0001;t+=.05)pts.push(ll([(1-t)**2*a[0]+2*(1-t)*t*cx+t*t*b[0],(1-t)**2*a[1]+2*(1-t)*t*cy+t*t*b[1]]));
+  return pts;
+}
+const icon=(cls,txt,bg,s=34)=>L.divIcon({className:'',html:`<div class="pin ${cls}" style="${bg?'background:'+bg:''}"><i>${txt}</i></div>`,iconSize:[s,s],iconAnchor:[s/2,s]});
 function draw(){
-  layers.clearLayers();
-  if(!dims)return;
+  routeL.clearLayers();pinL.clearLayers();
   CARS.forEach((c,i)=>{
-    const p=carPath(c);if(!p)return;
-    const col=BLK[c.b][1],k=car(c.id),active=i===S.cur;
-    L.polyline(p,{color:'#000',weight:active?10:7,opacity:k.done?.2:.7}).addTo(layers);
-    L.polyline(p,{color:col,weight:active?6:4,opacity:k.done?.3:1,dashArray:k.route?null:'10 10'}).addTo(layers);
+    if(!filter.has(c.b))return;
+    const sel=i===S.cur,col=BLK[c.b][1],d=S.done[c.id];
+    if(showAll||sel){
+      const pts=curve(RANDY.px,pxOf(c));
+      L.polyline(pts,{color:'#000',weight:sel?9:6,opacity:d?.15:.55,interactive:false}).addTo(routeL);
+      L.polyline(pts,{color:col,weight:sel?5:3,opacity:d?.25:1,dashArray:sel?null:'8 8',interactive:false}).addTo(routeL);
+    }
+    L.marker(ll(pxOf(c)),{icon:icon((d?'done ':'')+(sel?'sel':''),c.n,col),zIndexOffset:sel?900:0}).addTo(pinL)
+      .bindTooltip(c.name,{className:'lbl',direction:'top',offset:[0,-36]})
+      .on('click',()=>select(i,false));
   });
-  S.free.forEach(r=>{
-    if(r.pts.length<2)return;
-    L.polyline(r.pts,{color:'#fff',weight:5,dashArray:'2 8',lineCap:'round'}).addTo(layers)
-      .bindTooltip(esc(r.name)+' · '+mi(len(r.pts)),{className:'lbl',sticky:true});
-  });
-  CARS.forEach(c=>{
-    const k=car(c.id);if(!k.pos)return;
-    L.marker(k.pos,{icon:icon(k.done?'done':'',c.n,BLK[c.b][1]),draggable:true}).addTo(layers)
-      .bindTooltip(esc(c.name)+' · '+money(c.val),{className:'lbl',direction:'top',offset:[0,-14]})
-      .on('dragend',e=>{const l=e.target.getLatLng();k.pos=[l.lat,l.lng];save();render()})
-      .on('click',()=>{S.cur=c.n-1;save();tab='nav';render()});
-  });
-  if(S.randy){
-    L.marker(S.randy,{icon:L.divIcon({className:'',html:'<div class="pin randy">RANDY</div>',iconSize:[40,40],iconAnchor:[20,20]}),draggable:true,zIndexOffset:1000}).addTo(layers)
-      .bindTooltip('Garage de Randy · salida y entrega',{className:'lbl',direction:'top',offset:[0,-18]})
-      .on('dragend',e=>{const l=e.target.getLatLng();S.randy=[l.lat,l.lng];save();render()});
-  }
-  if(mode&&mode.pts.length){
-    L.polyline(mode.pts,{color:'#fff',weight:4}).addTo(layers);
-    mode.pts.forEach(p=>L.marker(p,{icon:L.divIcon({className:'',html:'<div class="wp"></div>',iconSize:[12,12],iconAnchor:[6,6]})}).addTo(layers));
-  }
+  ALTS.forEach(a=>L.marker(ll(a.px),{icon:icon('alt',a.t,null,24)}).addTo(pinL).bindTooltip(a.name+' · '+a.loc,{className:'lbl',direction:'top',offset:[0,-26]}));
+  L.marker(ll(RANDY.px),{icon:icon('randy','R',null,44),zIndexOffset:1000}).addTo(pinL).bindTooltip(RANDY.name+' · salida y entrega',{className:'lbl',direction:'top',offset:[0,-46]});
 }
 
-/* modos de toque */
-let mode=null;
-function setMode(m){mode=m;$('hud').classList.toggle('show',!!m);if(m)hud();draw()}
-function hud(){
-  const t=mode.type;let s='';
-  if(t==='randy')s='Toca el mapa donde está el garage de Randy';
-  else if(t==='place')s='Toca el mapa donde está: '+mode.car.name;
-  else if(t==='route'){const p=[S.randy,...mode.pts,car(mode.car.id).pos];s=`Toca la ruta por las calles hacia ${mode.car.name} · ida ${mi(len(p))}`}
-  else if(t==='free')s=`Ruta "${mode.name}": toca cada punto · ${mi(len(mode.pts))}`;
-  else if(t==='cal')s=mode.pts.length?'Ahora toca el punto B':'Escala: toca el punto A';
-  $('hudTxt').textContent=s;
-  const multi=t==='route'||t==='free';
-  $('hudUndo').hidden=!multi;$('hudOk').hidden=!multi;
+/* selección y panel */
+let tab='ruta',moving=null,meas=null;
+function select(i,fly=true){
+  S.cur=i;save();tab='ruta';$('sheet').classList.remove('min');render();
+  const c=CARS[i];
+  if(fly){const wide=innerWidth>=900,sh=$('sheet').getBoundingClientRect();map.flyToBounds(L.latLngBounds([ll(RANDY.px),ll(pxOf(c))]),{duration:.6,maxZoom:3,paddingTopLeft:[40,80],paddingBottomRight:wide?[sh.width+40,40]:[40,sh.height+30]})}
+  history.replaceState(null,'','#'+c.id);
 }
-map.on('click',e=>{
-  if(!mode||!dims)return;
-  const p=[e.latlng.lat,e.latlng.lng];
-  if(mode.type==='randy'){S.randy=p;save();setMode(null);render();return}
-  if(mode.type==='place'){car(mode.car.id).pos=p;save();setMode(null);render();return}
-  if(mode.type==='cal'){
-    mode.pts.push(p);
-    if(mode.pts.length===2){const d=px(...mode.pts);setMode(null);
-      ask('Calibrar escala','¿Cuántas millas hay entre A y B? Usa la distancia que marque el GPS del juego.','0.5',v=>{const n=parseFloat(v);if(n>0){S.mpp=n/d;save();render()}})}
-    else{hud();draw()}
-    return;
-  }
-  mode.pts.push(p);hud();draw();
-});
-$('hudUndo').onclick=()=>{mode.pts.pop();hud();draw()};
-$('hudX').onclick=()=>setMode(null);
-$('hudOk').onclick=()=>{
-  if(mode.type==='route'){car(mode.car.id).route=mode.pts.slice()}
-  if(mode.type==='free'&&mode.pts.length>1){S.free.push({name:mode.name,pts:mode.pts.slice()})}
-  save();setMode(null);render();
-};
-
-/* diálogo */
-let dlgCb=null;
-function ask(t,p,v,cb){$('dlgT').textContent=t;$('dlgP').textContent=p;$('dlgI').value=v;dlgCb=cb;$('dlg').classList.add('show');$('dlgI').focus()}
-$('dlgF').onsubmit=e=>{e.preventDefault();$('dlg').classList.remove('show');dlgCb&&dlgCb($('dlgI').value)};
-$('dlgC').onclick=()=>$('dlg').classList.remove('show');
-
-/* panel */
-let tab='nav';
-const TABS={nav:'tNav',list:'tList',routes:'tRoutes',tools:'tTools'};
-Object.entries(TABS).forEach(([k,id])=>$(id).onclick=()=>{tab=k;$('body').classList.remove('min');render()});
-$('tMin').onclick=()=>{$('body').classList.toggle('min');$('tMin').textContent=$('body').classList.contains('min')?'▴':'▾';setTimeout(()=>map.invalidateSize(),50)};
-
-function need(){
-  if(!dims)return '<p class="blk">Primero carga la imagen del mapa.</p>';
-  if(!S.randy)return '<div class="tools"><p>Marca el punto de partida: el garage de Randy (Leonida Auto World, Balsero).</p><div class="g"><button class="on" data-a="randy">Marcar garage de Randy</button></div></div>';
-  return '';
+function cardHTML(c){
+  const col=BLK[c.b][1],mi=miles(RANDY.px,pxOf(c)),d=S.done[c.id];
+  return `<div class="card"><div class="top"><div class="num" style="background:${col}">${c.n}</div><div><h2>${c.name}</h2><div class="sub">${c.loc}</div></div></div>
+  <div class="g" style="justify-content:space-between;align-items:baseline"><span class="money">${money(c.val)}</span><span class="sub">${fmt(mi)} mi en línea recta · ${fmt(mi*2)} ida y vuelta</span></div>
+  <div class="sub">Bloque ${c.b} · ${BLK[c.b][0]} · ${BLK[c.b][2]}</div>
+  <ul>${c.tips.map(t=>`<li>${t}</li>`).join('')}</ul>
+  <div class="g"><button data-a="prev">◀</button><button data-a="done" class="${d?'':'on'}">${d?'Desmarcar':'Vendido ✓'}</button><button data-a="next">Siguiente ▶</button><button data-a="share">Compartir</button><button data-a="move">Mover pin</button></div></div>`;
 }
-function navHTML(){
-  const n=need();if(n)return n;
-  const c=CARS[S.cur],k=car(c.id),t=tripPx(c);
-  let h=`<div class="nav"><div class="n" style="color:${BLK[c.b][1]}">${c.n}</div><div class="t"><b>${esc(c.name)}</b><span>${esc(c.loc)}</span></div><div class="d">${k.pos?mi(t):'—'}<br><span class="val" style="font-size:15px">${money(c.val)}</span></div></div>`;
-  h+='<div class="tools"><div class="g">';
-  h+=`<button data-a="prev">◀ Anterior</button><button data-a="next">Siguiente ▶</button>`;
-  h+=k.pos?`<button data-a="focus" data-id="${c.id}">Ver ruta</button><button data-a="route" data-id="${c.id}">${k.route?'Retrazar':'Trazar'} por calles</button><button data-a="done" data-id="${c.id}" class="${k.done?'':'on'}">${k.done?'Desmarcar':'Vendido ✓'}</button>`
-    :`<button class="on" data-a="place" data-id="${c.id}">Colocar pin en el mapa</button>`;
-  h+='</div>';
-  h+=`<p>Ida y vuelta desde el garage. ${k.route?'Ruta trazada por calles.':'Línea punteada = distancia en línea recta; traza la ruta por calles para una medida real.'}${S.mpp?'':' Calibra la escala en "Mapa y escala" para ver millas.'}</p></div>`;
+function rutaHTML(){
+  const c=CARS[S.cur];
+  let h=cardHTML(c);
+  h+=`<div class="chips">${Object.entries(BLK).map(([k,v])=>`<button data-f="${k}" class="${filter.has(k)?'on':''}" style="${filter.has(k)?'background:'+v[1]+';border-color:'+v[1]+';color:#0b0c10':''}">Bloque ${k}</button>`).join('')}<button data-a="all">${showAll?'Ocultar rutas':'Ver todas las rutas'}</button></div>`;
+  let last='';
+  CARS.forEach((x,i)=>{
+    if(x.b!==last){h+=`<div class="blk">Bloque ${x.b} · ${BLK[x.b][0]} · ${BLK[x.b][2]}</div>`;last=x.b}
+    h+=`<div class="row ${S.done[x.id]?'done':''}" data-i="${i}"><span class="dot" style="background:${BLK[x.b][1]}">${x.n}</span><div><b>${x.name}</b><small>${x.loc} · ${fmt(miles(RANDY.px,pxOf(x))*2)} mi</small></div><span class="v">${money(x.val)}</span></div>`;
+  });
+  const tot=CARS.reduce((s,x)=>s+x.val,0),mi=CARS.reduce((s,x)=>s+miles(RANDY.px,pxOf(x))*2,0);
+  h+=`<div class="tot"><div><div class="sub">Total estimado (pago base)</div><span class="note">${fmt(mi)} mi de viajes en línea recta</span></div><b>${money(tot)}</b></div>
+  <p class="note">Randy paga un bono de hasta $10,000 por auto intacto. Repara en la gasolinera de enfrente del garage antes de entregar.</p>
+  <div class="g"><button data-a="wa">Copiar lista para WhatsApp</button></div>`;
   return h;
 }
-function listHTML(){
-  let h='',last='';
-  CARS.forEach(c=>{
-    if(c.b!==last){h+=`<div class="blk">Bloque ${c.b} · ${BLK[c.b][0]}</div>`;last=c.b}
-    const k=car(c.id);
-    h+=`<div class="row ${k.done?'done':''}"><div class="c" style="background:${BLK[c.b][1]}">${c.n}</div><div class="nm"><b>${esc(c.name)}</b> <span class="val">${money(c.val)}</span><small>${esc(c.loc)}${k.pos&&S.mpp?' · '+mi(tripPx(c)):''}</small></div><div class="act">${dims&&S.randy?`<button data-a="${k.pos?'go':'place'}" data-id="${c.id}">${k.pos?'Ir':'Colocar'}</button>`:''}<button data-a="done" data-id="${c.id}">${k.done?'↺':'✓'}</button></div></div>`;
-  });
-  const tot=CARS.reduce((s,c)=>s+c.val,0),got=CARS.filter(c=>car(c.id).done).reduce((s,c)=>s+c.val,0);
-  h+=`<div class="nav" style="margin-top:14px"><div class="t"><b>Total estimado (pago base)</b><span>Cobrado: ${money(got)} · + bono de hasta $10,000 por auto intacto</span></div><div class="d val">${money(tot)}</div></div>`;
-  h+='<div class="tools"><div class="g"><button data-a="wa">Copiar lista para WhatsApp</button></div></div>';
-  return h;
+function medirHTML(){
+  return `<div class="card"><h2>Medir distancia</h2><p class="sub" style="margin:0">Toca el mapa punto por punto siguiendo las calles. La distancia se calcula con la escala del mapa (1 milla = 600 px del póster).</p><div class="g"><button class="on" data-a="meas">${meas?'Medición en curso…':'Empezar a medir'}</button><button data-a="mclear">Borrar medición</button></div><div class="money" id="mOut">${meas?fmt(measLen())+' mi':''}</div></div>`;
 }
-function routesHTML(){
-  if(!dims)return need();
-  let h='<div class="tools"><p>Traza cualquier ruta de un lugar a otro tocando el mapa punto por punto. Se mide en millas con tu escala.</p><div class="g"><button class="on" data-a="free">Nueva ruta</button></div></div>';
-  S.free.forEach((r,i)=>h+=`<div class="row"><div class="c" style="background:#fff">${i+1}</div><div class="nm"><b>${esc(r.name)}</b><small>${mi(len(r.pts))} · ${r.pts.length} puntos</small></div><div class="act"><button data-a="fgo" data-i="${i}">Ver</button><button data-a="fdel" data-i="${i}">Borrar</button></div></div>`);
-  return h;
-}
-function toolsHTML(){
-  return `<div class="tools">
-  <p>Escala actual: ${S.mpp?'1 px = '+S.mpp.toFixed(5)+' mi':'sin calibrar'}. Toca dos puntos y escribe las millas entre ellos (por ejemplo, la distancia que marca el GPS del juego).</p>
-  <div class="g"><button data-a="cal" class="on">Calibrar escala</button><button data-a="randy">Mover garage de Randy</button><label for="file" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer">Cambiar imagen del mapa</label></div>
-  <p>Respaldo: copia tus pines y rutas para guardarlos o pasarlos a otro dispositivo, o pega un respaldo y toca Importar.</p>
-  <textarea id="bk" spellcheck="false"></textarea>
-  <div class="g"><button data-a="exp">Copiar respaldo</button><button data-a="imp">Importar</button><button data-a="reset">Borrar todo</button></div>
-  </div>`;
+function infoHTML(){
+  return `<div class="card"><h2>Cómo usar el mapa</h2><ul>
+  <li>Pellizca o usa + y − para hacer zoom; arrastra para moverte.</li>
+  <li>Toca un pin o una fila para ver su ficha y su ruta desde el garage de Randy.</li>
+  <li>"Vendido ✓" lo tacha y descuenta su valor del total. Se guarda en este navegador.</li>
+  <li>Las rutas son trazos aproximados; las millas son en línea recta. Usa "Medir" para medir por calles.</li>
+  <li>Los pines están ubicados por zona según las guías; si en tu partida está unos metros más allá, usa "Mover pin".</li>
+  </ul><p class="sub" style="margin:0">Proyecto de fans de Compass Catchup, sin relación con Rockstar Games. Ubicaciones y pagos: guías de GTA6Pocket, Timesaver y GTA Boss.</p>
+  <div class="g"><button data-a="reset">Reiniciar progreso</button></div></div>`;
 }
 function render(){
-  Object.entries(TABS).forEach(([k,id])=>$(id).classList.toggle('on',k===tab));
-  $('body').innerHTML=tab==='nav'?navHTML():tab==='list'?listHTML():tab==='routes'?routesHTML():toolsHTML();
-  const done=CARS.filter(c=>car(c.id).done).length;
-  const pxTot=CARS.filter(c=>!car(c.id).done).reduce((s,c)=>s+tripPx(c),0);
-  $('totVal').textContent=money(CARS.filter(c=>!car(c.id).done).reduce((s,c)=>s+c.val,0));
-  $('totMi').textContent=(S.mpp&&pxTot?mi(pxTot)+' · ':'')+(13-done)+' pendientes';
+  $('tRuta').classList.toggle('on',tab==='ruta');$('tMedir').classList.toggle('on',tab==='medir');$('tInfo').classList.toggle('on',tab==='info');
+  $('body').innerHTML=tab==='ruta'?rutaHTML():tab==='medir'?medirHTML():infoHTML();
+  const left=CARS.filter(c=>!S.done[c.id]);
+  $('pVal').textContent=money(left.reduce((s,c)=>s+c.val,0));
+  $('pTxt').textContent=(13-left.length)+' de 13 vendidos';
   draw();
 }
-function focusCar(c){const p=carPath(c)||[car(c.id).pos];if(p&&p[0])map.fitBounds(L.latLngBounds(p).pad(.3))}
-async function copy(t,btn){try{await navigator.clipboard.writeText(t);btn.textContent='¡Copiado!'}catch(e){$('bk')?($('bk').value=t):0;btn.textContent='Copia el texto manualmente'}}
+$('tRuta').onclick=()=>{tab='ruta';$('sheet').classList.remove('min');render()};
+$('tMedir').onclick=()=>{tab='medir';$('sheet').classList.remove('min');render()};
+$('tInfo').onclick=()=>{tab='info';$('sheet').classList.remove('min');render()};
+$('tMin').onclick=$('grab').onclick=()=>$('sheet').classList.toggle('min');
 
+/* medición */
+function measLen(){let s=0;for(let i=1;i<meas.length;i++)s+=miles(meas[i-1],meas[i]);return s}
+function drawMeas(){measL.clearLayers();if(!meas||!meas.length)return;
+  L.polyline(meas.map(ll),{color:'#fff',weight:5,dashArray:'2 8',lineCap:'round'}).addTo(measL);
+  meas.forEach(p=>L.circleMarker(ll(p),{radius:6,color:'#000',fillColor:'#E62523',fillOpacity:1,weight:2}).addTo(measL));
+  $('hudT').textContent='Medición: '+fmt(measLen())+' mi';const o=$('mOut');if(o)o.textContent=fmt(measLen())+' mi'}
+function hud(t){$('hud').classList.add('show');$('hudT').textContent=t;$('hudU').hidden=!meas}
+map.on('click',e=>{
+  const p=toPx(e.latlng);
+  if(moving){S.moved[moving.id]=p;save();moving=null;$('hud').classList.remove('show');render();return}
+  if(meas){meas.push(p);drawMeas()}
+});
+$('hudU').onclick=()=>{if(meas){meas.pop();drawMeas()}};
+$('hudX').onclick=()=>{moving=null;if(meas&&meas.length<2){meas=null;measL.clearLayers()}else if(meas){const m=meas;meas=null;measL.clearLayers();L.polyline(m.map(ll),{color:'#fff',weight:5,dashArray:'2 8'}).addTo(measL).bindTooltip(fmt(m.reduce((s,p,i)=>i?s+miles(m[i-1],p):0,0))+' mi',{className:'lbl',permanent:true})}$('hud').classList.remove('show');render()};
+
+/* búsqueda */
+const IDX=[...CARS.map((c,i)=>({t:c.name,s:c.loc+' · '+BLK[c.b][0],col:BLK[c.b][1],n:c.n,go:()=>select(i)})),
+  {t:RANDY.name,s:RANDY.loc,col:'#E62523',n:'R',go:()=>map.flyTo(ll(RANDY.px),3)},
+  ...ALTS.map(a=>({t:a.name,s:a.loc,col:'#fff',n:a.t,go:()=>map.flyTo(ll(a.px),3)}))];
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+$('q').oninput=()=>{
+  const q=norm($('q').value.trim()),r=$('results');
+  if(!q){r.style.display='none';return}
+  const hits=IDX.filter(x=>norm(x.t+' '+x.s).includes(q)).slice(0,6);
+  r.innerHTML=hits.length?hits.map((x,i)=>`<button data-h="${i}"><span class="dot" style="background:${x.col}">${x.n}</span><span><b>${x.t}</b><br><small style="color:var(--mut)">${x.s}</small></span></button>`).join(''):'<p class="note" style="padding:0 12px">Sin resultados</p>';
+  r.style.display='block';
+  r.querySelectorAll('button').forEach(b=>b.onclick=()=>{hits[b.dataset.h].go();r.style.display='none';$('q').value='';$('q').blur()});
+};
+
+/* acciones */
+async function copy(t,b){try{await navigator.clipboard.writeText(t);b.textContent='¡Copiado!'}catch(e){b.textContent='No se pudo copiar'}}
 $('body').onclick=e=>{
-  const b=e.target.closest('button');if(!b)return;
-  const a=b.dataset.a,c=CARS.find(x=>x.id===b.dataset.id);
-  if(a==='randy')setMode({type:'randy',pts:[]});
-  if(a==='place')setMode({type:'place',car:c,pts:[]});
-  if(a==='route')setMode({type:'route',car:c,pts:[]});
-  if(a==='done'){car(c.id).done=!car(c.id).done;if(tab==='nav'&&car(c.id).done&&S.cur<12)S.cur++;save();render()}
-  if(a==='prev'){S.cur=(S.cur+12)%13;save();render();focusCar(CARS[S.cur])}
-  if(a==='next'){S.cur=(S.cur+1)%13;save();render();focusCar(CARS[S.cur])}
-  if(a==='focus')focusCar(c);
-  if(a==='go'){S.cur=c.n-1;tab='nav';save();render();focusCar(c)}
-  if(a==='free')ask('Nueva ruta','Ponle nombre a la ruta','Ruta '+(S.free.length+1),v=>setMode({type:'free',name:v||'Ruta',pts:[]}));
-  if(a==='fgo'){const r=S.free[b.dataset.i];map.fitBounds(L.latLngBounds(r.pts).pad(.3))}
-  if(a==='fdel'){S.free.splice(b.dataset.i,1);save();render()}
-  if(a==='cal')setMode({type:'cal',pts:[]});
-  if(a==='exp')copy(JSON.stringify(S),b);
-  if(a==='imp'){try{S=Object.assign({randy:null,cars:{},free:[],mpp:null,cur:0},JSON.parse($('bk').value));save();render()}catch(err){b.textContent='Respaldo no válido'}}
-  if(a==='reset')ask('Borrar todo','Escribe BORRAR para quitar pines, rutas y escala (el mapa se queda).','',v=>{if(v.trim().toUpperCase()==='BORRAR'){S={randy:null,cars:{},free:[],mpp:null,cur:0};save();render()}});
+  const row=e.target.closest('.row');if(row){select(+row.dataset.i);return}
+  const f=e.target.closest('[data-f]');if(f){const k=f.dataset.f;filter.has(k)?filter.delete(k):filter.add(k);render();return}
+  const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,c=CARS[S.cur];
+  if(a==='prev')select((S.cur+12)%13);
+  if(a==='next')select((S.cur+1)%13);
+  if(a==='done'){S.done[c.id]=!S.done[c.id];save();render()}
+  if(a==='all'){showAll=!showAll;render()}
+  if(a==='move'){moving=c;meas=null;hud('Toca el mapa donde está el '+c.name);$('hudU').hidden=true;$('sheet').classList.add('min')}
+  if(a==='share')copy(`${c.name} (${money(c.val)}) – ${c.loc}\n${location.href.split('#')[0]}#${c.id}`,b);
+  if(a==='meas'){meas=[];moving=null;hud('Toca el mapa para medir');$('sheet').classList.add('min')}
+  if(a==='mclear'){meas=null;measL.clearLayers();render()}
+  if(a==='reset'){if(b.dataset.c){S={done:{},moved:{},cur:0};save();render()}else{b.dataset.c=1;b.textContent='Toca otra vez para confirmar'}}
   if(a==='wa'){
     const em=['1️⃣','2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣','9️⃣','🔟','1️⃣1️⃣','1️⃣2️⃣','1️⃣3️⃣'],ic={A:'🌞',B:'🏬',C:'🏙️',D:'🌅',E:'🛣️'};
     let t='🚗💰 LISTA DE RANDY – GTA VI (Cap. IV)\n🏁 Salida y entrega: Garage de Randy (Balsero)\n',last='';
-    CARS.forEach((c,i)=>{if(c.b!==last){t+=`\n${ic[c.b]} BLOQUE ${c.b} – ${BLK[c.b][0]}\n`;last=c.b}t+=`${em[i]} ${c.name} – ${money(c.val)}${car(c.id).done?' ✅':''}\n`});
-    t+=`\n💵 TOTAL ESTIMADO: ${money(CARS.reduce((s,c)=>s+c.val,0))}\n✨ + bono de hasta $10,000 por auto si llega intacto`;
+    CARS.forEach((x,i)=>{if(x.b!==last){t+=`\n${ic[x.b]} BLOQUE ${x.b} – ${BLK[x.b][0]}\n`;last=x.b}t+=`${em[i]} ${x.name} – ${money(x.val)}${S.done[x.id]?' ✅':''}\n`});
+    t+=`\n💵 TOTAL ESTIMADO: ${money(CARS.reduce((s,x)=>s+x.val,0))}\n✨ + bono de hasta $10,000 por auto si llega intacto\n🗺️ ${location.href.split('#')[0]}`;
     copy(t,b);
   }
 };
+
+const h=location.hash.slice(1),hi=CARS.findIndex(c=>c.id===h);
 render();
-new ResizeObserver(()=>map.invalidateSize()).observe($('map'));
+if(hi>=0)setTimeout(()=>select(hi),300);
 }
 </script>
 </body>
