@@ -6,6 +6,7 @@
 <title>Mapa de Leonida · Compass Catchup</title>
 <meta name="claude:search" content="Mapa interactivo de Leonida al estilo de un mapa de fans de GTA VI, con zoom, búsqueda, categorías y pines con fichas. Muestra la lista de autos de Randy en orden, las rutas desde su garage, distancias en millas y el progreso de ventas. Tema oscuro con rojo y jitomate de Compass Catchup.">
 <link rel="artifact-thumbnail" href="og.png">
+<link rel="icon" href="logo.png">
 <meta property="og:title" content="Mapa de Leonida · Compass Catchup">
 <meta property="og:description" content="Mapa interactivo de GTA VI: la lista de Randy con rutas, millas y $163,105 estimados.">
 <meta property="og:image" content="https://compasscatchup-cmyk.github.io/mapa-leonida/og.png">
@@ -36,8 +37,7 @@ header .prog b{display:block;font-size:19px;color:var(--ok)}
 header .prog span{font-size:13px;color:var(--mut)}
 </style>
 <header>
-  <img class="logo" id="logo" src="logo.png" alt="Compass Catchup" hidden>
-  <svg class="logo" id="logoSvg" viewBox="0 0 100 100" aria-label="Compass Catchup"><circle cx="50" cy="50" r="48" fill="#E62523" stroke="#030405" stroke-width="3"/><circle cx="50" cy="50" r="35" fill="#929090" stroke="#030405" stroke-width="3"/><path d="M48 16v14l12 8" stroke="#555" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="55" y="34" width="12" height="18" rx="6" fill="#222"/><circle cx="47" cy="62" r="17" fill="#DC122E" stroke="#5a2a14" stroke-width="3"/><path d="M38 48l9 5 9-5-4 7h-10z" fill="#4FAC35"/><ellipse cx="41" cy="57" rx="4" ry="2.5" fill="#fff" opacity=".55"/></svg>
+  <img class="logo" src="logo.png" alt="Compass Catchup">
   <div><h1>Mapa de Leonida</h1><p>COMPASS CATCHUP</p></div>
   <div class="prog"><b id="pVal">$163,105</b><span id="pTxt">0 de 13 vendidos</span></div>
 </header>
@@ -140,7 +140,6 @@ const $=id=>document.getElementById(id);
 const money=v=>'$'+v.toLocaleString('en-US');
 const pxOf=c=>S.moved[c.id]||c.px;
 
-const lg=$('logo');lg.onload=()=>{lg.hidden=false;$('logoSvg').remove()};lg.onerror=()=>lg.remove();
 
 /* mapa por mosaicos */
 const map=L.map('map',{crs:L.CRS.Simple,minZoom:-1.5,maxZoom:5,zoomSnap:.25,zoomDelta:.5,attributionControl:false,zoomControl:false});
