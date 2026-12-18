@@ -437,7 +437,7 @@ function acctHTML(){
  else if(syncSt==='offline')h+=`<b>Sin conexión</b><span class="sub">No pude cargar el servicio de cuentas. Tu progreso sigue guardado aquí y se sincroniza cuando vuelvas a tener internet.</span>`;
  else if(!user)h+=`<b>Entra para sincronizar</b><span class="sub">Con tu cuenta, tu progreso y tus marcadores se guardan en la nube y se juntan entre tu celular y tu PC.</span>
   <input id="em" type="email" inputmode="email" autocomplete="email" placeholder="tu@correo.com" aria-label="Correo" style="min-height:48px;border-radius:10px;border:1px solid var(--line);background:#0b0c10;padding:0 12px;font-size:16px">
-  <div class="g"><button class="on" data-a="magic">Enviarme enlace de acceso</button><button data-a="google">Entrar con Google</button></div><span class="sub" id="acctMsg"></span>`;
+  <div class="g"><button class="on" data-a="magic">Enviarme enlace de acceso</button>${(window.CL_CONFIG||{}).google?'<button data-a="google">Entrar con Google</button>':''}</div><span class="sub" id="acctMsg"></span>`;
  else h+=`<b>${esc(user.email||'Sesión iniciada')}</b><span class="sub" id="acctSt">${stTxt()}</span>
   <div class="g"><button data-a="syncNow">Sincronizar ahora</button><button data-a="hist">Copias en la nube</button><button data-a="out">Cerrar sesión</button></div><div id="histBox"></div>`;
  return h+`</div>`}
