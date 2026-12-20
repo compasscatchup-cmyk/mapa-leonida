@@ -108,6 +108,7 @@ main{position:relative}
 .card .top{display:flex;gap:12px;align-items:center}
 .card h2{margin:0;font-size:21px;line-height:1.1}
 .sub{color:var(--mut);font-size:14px}
+.thumb{margin:12px 0 10px;border-radius:12px;overflow:hidden;background:#0b0b0b;border:1px solid #ffffff1a}.thumb img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}.thumb figcaption{font-size:11px;color:#9a9a9a;padding:6px 10px}
 .big{font-size:26px;font-weight:800;color:var(--ok);line-height:1}
 .card ul{margin:0;padding-inline-start:18px;color:#d9dce2;font-size:15px}
 .g{display:flex;gap:8px;flex-wrap:wrap}
@@ -266,6 +267,7 @@ $('tExp').onclick=()=>{sel=null;setTab('exp')};$('tRuta').onclick=()=>setTab('ru
 $('grab').onclick=()=>$('sheet').classList.toggle('min');
 function placeCard(p){const c=catOf(p.cat),d=isDone(p);if(p.mine)return mineCard(p,c,d);const s=st(p.id);
  let h=`<div class="card"><div class="top"><span class="dot" style="background:${c.color};width:42px;height:42px;font-size:15px">${p.home?'R':(p.n||'•')}</span><div><h2>${esc(p.name)}</h2><div class="sub">${esc(c.name)} · ${esc(p.loc)}${p.cap!=null?` · ${esc(CHAPS[p.cap]||'capítulo '+p.cap)}`:''}</div></div></div>`;
+ if(p.img)h+=`<figure class="thumb"><img src="${esc(p.img)}" alt="${esc(p.name)} en GTA VI" loading="lazy" decoding="async" width="448" height="252"><figcaption>Así se ve${p.imgBy?' · Video: '+esc(p.imgBy):''}</figcaption></figure>`;
  if(p.val!=null)h+=p.cat==='blindados'?`<div class="sub">Costo de registro</div><div class="big">${money(p.val)}</div>`:`<div class="big">${money(p.val)}</div>`;else if(p.cat==='randy')h+=`<div class="sub">Pago por confirmar</div>`;
  if(p.code!==undefined)h+=p.code?`<div class="g" style="align-items:center"><span class="sub">${p.cat==='blindados'?'Código:':'Código de la caja:'}</span><button data-a="code" aria-live="polite">Mostrar código</button></div>`:`<div class="sub">Las cajas no llevan código: se fuerzan.</div>`;
  if(p.approx)h+=`<div class="sub">Ubicación aproximada: el pin marca la zona, no el punto exacto.</div>`;
