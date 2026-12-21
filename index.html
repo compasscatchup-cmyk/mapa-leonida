@@ -112,6 +112,26 @@ main{position:relative}
 .big{font-size:26px;font-weight:800;color:var(--ok);line-height:1}
 .card ul{margin:0;padding-inline-start:18px;color:#d9dce2;font-size:15px}
 .g{display:flex;gap:8px;flex-wrap:wrap}
+.mn-top{position:sticky;top:-1px;z-index:2;background:var(--bg,#0b0c10);padding:6px 0 8px;display:grid;gap:8px}
+.mn-q{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:#0b0c10}
+.mn-q input{flex:1;min-height:44px;border:0;background:transparent;color:inherit;font-size:16px;outline:0}
+.mn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mn-row button{min-height:42px}
+.mn-chip{display:inline-flex;align-items:center;justify-content:center;gap:6px}.mn-chip small{opacity:.7}
+.mn-chip.on{background:#E62523;border-color:#E62523;color:#fff}
+.mn-g{margin-top:10px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(255,255,255,.02)}
+.mn-gh{display:flex;align-items:center;background:rgba(255,255,255,.04)}
+.mn-tg{flex:1;display:flex;align-items:center;gap:8px;min-height:46px;border:0;border-radius:0;background:transparent;font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:12.5px;text-align:left;padding:0 12px}
+.mn-tg small{opacity:.6;font-weight:600}.chev{width:12px;opacity:.7}
+.mn-eye{min-width:46px;min-height:46px;border:0;border-radius:0;background:transparent;display:grid;place-items:center;padding:0}
+.mn-c{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 8px;border-top:1px solid var(--line)}
+.mn-cb{flex:1;display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:10px;min-height:44px;border:0;background:rgba(255,255,255,.05);border-radius:10px;padding:0 10px;text-align:left}
+.mn-c.off .mn-cb{background:transparent;opacity:.45}.mn-c.off .mn-ic{filter:grayscale(1)}
+.mn-ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center}
+.mn-n{font-weight:700;font-size:14.5px;line-height:1.15}.mn-k{font:700 13px/1 ui-monospace,monospace;opacity:.75}
+.mn-solo{min-height:36px;padding:0 10px;font-size:12px;border-radius:8px;opacity:.7}.mn-solo:hover{opacity:1}
+.mn-note{margin:12px 2px 0}
+.mn-fav{margin-left:auto;min-width:44px;min-height:44px;border:0;background:transparent;display:grid;place-items:center;padding:0}
+#mkC{min-height:46px;border-radius:10px;border:1px solid var(--line);background:#0b0c10;color:inherit;padding:0 10px;font-size:16px;width:100%}
 .h3{margin:16px 0 6px;font-size:13px;font-weight:600;color:var(--mut)}
 .cat{display:grid;grid-template-columns:28px 1fr auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .sw{position:relative;width:48px;height:28px;border-radius:14px;background:var(--line);border:0;min-height:0;padding:0}
@@ -179,13 +199,13 @@ const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clear
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 
 /* ---------- pixel art ---------- */
-const PXI={q:["00111100","01100110","00000110","00001100","00011000","00011000","00000000","00011000"],car:["00000000","00111000","01111100","11111111","11111111","01100110","01100110","00000000"],shield:["00000000","01111110","01111110","01111110","01111110","00111100","00011000","00000000"],safe:["11111111","10000001","10111101","10100101","10111101","10000001","11111111","01000010"],ufo:["00011000","00111100","01111110","11111111","01011010","00000000","00100100","01000010"],plane:["00011000","00011000","10011001","11111111","00011000","00011000","00111100","00000000"],shop:["11111111","10101011","11111111","01000010","01011010","01011010","01111110","00000000"],star:["00011000","00011000","11111111","01111110","00111100","01100110","11000011","00000000"],phone:["01111110","01000010","01000010","01000010","01000010","01111110","01011010","01111110"],trophy:["11111111","11111111","01111110","00111100","00011000","00011000","00111100","01111110"],gem:["00111100","01111110","11111111","01111110","00111100","00011000","00000000","00000000"],bag:["00111100","00100100","01111110","11111111","11100111","11111111","11111111","01111110"],cash:["11111111","10000001","10011001","10111101","10011001","10000001","11111111","00000000"],gun:["00000000","11111110","11111111","01111000","01100000","01100000","01100000","00000000"],bulb:["00111100","01111110","01111110","01111110","00111100","00011000","00111100","00011000"],gear:["00011000","01111110","01100110","11000011","11000011","01100110","01111110","00011000"],map:["00111100","01111110","01100110","01100110","01111110","00111100","00011000","00000000"]};
+const PXI={wrench:["00000110","00001110","00011100","00111000","01110000","11100000","11000000","00000000"],spray:["00011000","00111100","00011000","01111110","01111110","01111110","01111110","00111100"],fuel:["01111000","01001010","01001001","01111001","01111001","01111001","01111110","11111100"],heli:["11111111","00011000","00111100","01111111","01111101","00111100","00100100","01111110"],meteor:["10000000","01000000","00101100","00011110","00111111","00111111","00011110","00001100"],heart:["00000000","01100110","11111111","11111111","01111110","00111100","00011000","00000000"],eye:["00000000","00111100","01100110","11011011","11011011","01100110","00111100","00000000"],q:["00111100","01100110","00000110","00001100","00011000","00011000","00000000","00011000"],car:["00000000","00111000","01111100","11111111","11111111","01100110","01100110","00000000"],shield:["00000000","01111110","01111110","01111110","01111110","00111100","00011000","00000000"],safe:["11111111","10000001","10111101","10100101","10111101","10000001","11111111","01000010"],ufo:["00011000","00111100","01111110","11111111","01011010","00000000","00100100","01000010"],plane:["00011000","00011000","10011001","11111111","00011000","00011000","00111100","00000000"],shop:["11111111","10101011","11111111","01000010","01011010","01011010","01111110","00000000"],star:["00011000","00011000","11111111","01111110","00111100","01100110","11000011","00000000"],phone:["01111110","01000010","01000010","01000010","01000010","01111110","01011010","01111110"],trophy:["11111111","11111111","01111110","00111100","00011000","00011000","00111100","01111110"],gem:["00111100","01111110","11111111","01111110","00111100","00011000","00000000","00000000"],bag:["00111100","00100100","01111110","11111111","11100111","11111111","11111111","01111110"],cash:["11111111","10000001","10011001","10111101","10011001","10000001","11111111","00000000"],gun:["00000000","11111110","11111111","01111000","01100000","01100000","01100000","00000000"],bulb:["00111100","01111110","01111110","01111110","00111100","00011000","00111100","00011000"],gear:["00011000","01111110","01100110","11000011","11000011","01100110","01111110","00011000"],map:["00111100","01111110","01100110","01100110","01111110","00111100","00011000","00000000"]};
 const pxi=(n,c='#fff',s=20)=>{const g=PXI[n]||PXI.star;let r='';g.forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1')r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}));return `<svg class="pxi" width="${s}" height="${s}" viewBox="0 0 8 8" fill="${c}" aria-hidden="true">${r}</svg>`};
 {const car=["0000111111000000","0001100001100000","0111111111111110","1111111111111111","1111111111111111","0011100000011100","0011100000011100","0000000000000000"];let r='';car.forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1')r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${y<2?'#929090':y>4?'#030405':'#E62523'}"/>`}));document.getElementById('pxcar').innerHTML=r}
 /* ---------- progreso con protección ---------- */
 const PK='cl-progress-v1',TK='cl-copias-v1',DAY=864e5;
 let P=LS.get(PK,{v:1,places:{},updated:0});const fixP=()=>{if(!P.codex)P.codex={chk:{},cnt:{}};if(!P.codex.ts)P.codex.ts={};if(!P.markers)P.markers={}};fixP();
-let prefs=LS.get('cl-prefs-v2',null)||(()=>{const o=LS.get('cl-prefs-v1',{off:[]});return{off:o.off||[],cap:''}})();if(!prefs.ext)prefs.ext=[];const savePrefs=()=>LS.set('cl-prefs-v2',prefs);
+let prefs=LS.get('cl-prefs-v2',null)||(()=>{const o=LS.get('cl-prefs-v1',{off:[]});return{off:o.off||[],cap:''}})();if(!prefs.ext)prefs.ext=[];if(!prefs.col)prefs.col=[];if(!prefs.fav)prefs.fav=[];if(prefs.hideDone==null)prefs.hideDone=false;if(prefs.favOnly==null)prefs.favOnly=false;if(prefs.cq==null)prefs.cq='';const savePrefs=()=>LS.set('cl-prefs-v2',prefs);
 const EXT=[{id:'gtb-eventos',name:'Eventos aleatorios',by:'GTABase',ic:'q',url:'https://www.gtabase.com/es/gta-6/map/?feature=random-event',note:'Mapa de eventos aleatorios en el sitio de GTABase'},{id:'gtb-waink',name:'Curiosidades WAiNK',by:'GTABase',ic:'phone',url:'https://www.gtabase.com/es/gta-6/mapa/?feature=waink-curiosity',note:'Curiosidades para escanear con WAiNK en el sitio de GTABase'}];
 function drawExt(){const box=document.getElementById('ext');if(!box)return;box.innerHTML=EXT.filter(x=>prefs.ext.includes(x.id)).map(x=>`<a href="${x.url}" target="_blank" rel="noopener">${pxi(x.ic,'#c77dff',16)} ${esc(x.name)} <small>en ${esc(x.by)} ↗</small></a>`).join('')}
 function saveP(){P.updated=Date.now();LS.set(PK,P);dailyCopy();renderTop();push()}
@@ -210,7 +230,8 @@ map.on('zoomend',scale);scale();
 let CATS=[],BASE=[],PL=[],HOME=null,CHAPS=[],CX=null;
 const rebuild=()=>{PL=BASE.concat(Object.values(P.markers).filter(m=>!m.del).map(m=>({id:'m-'+m.id,mid:m.id,mine:true,cat:m.cat||'mios',name:m.name,loc:m.note||'Marcador propio',px:m.px,ic:m.ic||'q',cap:null})))};
 const catOf=id=>CATS.find(c=>c.id===id)||{name:id,color:'#fff'};
-const visible=p=>!prefs.off.includes(p.cat)&&(prefs.cap===''||p.cap==null||p.cap<=+prefs.cap);
+const isFav=p=>prefs.fav.includes(p.id);
+const visible=p=>!prefs.off.includes(p.cat)&&(prefs.cap===''||p.cap==null||p.cap<=+prefs.cap)&&(p.home||!prefs.hideDone||!isDone(p))&&(p.home||!prefs.favOnly||isFav(p));
 const isDone=p=>{if(p.mine){const m=P.markers[p.mid];return !!(m&&m.done)}const s=P.places[p.id];if(!s)return false;if(p.items&&p.items.length)return s.done||p.items.every((_,i)=>s.items[i]);return !!s.done};
 
 /* ---------- rutas (red de calles y agua del póster) ---------- */
@@ -266,7 +287,7 @@ const setTab=t=>{tab=t;$('sheet').classList.remove('min');render()};
 $('tExp').onclick=()=>{sel=null;setTab('exp')};$('tRuta').onclick=()=>setTab('ruta');$('tProg').onclick=()=>setTab('prog');$('tGuia').onclick=()=>setTab('guia');
 $('grab').onclick=()=>$('sheet').classList.toggle('min');
 function placeCard(p){const c=catOf(p.cat),d=isDone(p);if(p.mine)return mineCard(p,c,d);const s=st(p.id);
- let h=`<div class="card"><div class="top"><span class="dot" style="background:${c.color};width:42px;height:42px;font-size:15px">${p.home?'R':(p.n||'•')}</span><div><h2>${esc(p.name)}</h2><div class="sub">${esc(c.name)} · ${esc(p.loc)}${p.cap!=null?` · ${esc(CHAPS[p.cap]||'capítulo '+p.cap)}`:''}</div></div></div>`;
+ let h=`<div class="card"><div class="top"><span class="dot" style="background:${c.color};width:42px;height:42px;font-size:15px">${p.home?'R':(p.n||'•')}</span><div><h2>${esc(p.name)}</h2><div class="sub">${esc(c.name)} · ${esc(p.loc)}${p.cap!=null?` · ${esc(CHAPS[p.cap]||'capítulo '+p.cap)}`:''}</div></div><button class="mn-fav ${isFav(p)?'on':''}" data-a="fav" data-pid="${p.id}" aria-pressed="${isFav(p)}" aria-label="${isFav(p)?'Quitar de':'Agregar a'} favoritos">${pxi('heart',isFav(p)?'#ff5c5c':'#5b5f66',20)}</button></div>`;
  if(p.img)h+=`<figure class="thumb"><img src="${esc(p.img)}" alt="${esc(p.name)} en GTA VI" loading="lazy" decoding="async" width="448" height="252"><figcaption>Así se ve${p.imgBy?' · Video: '+esc(p.imgBy):''}</figcaption></figure>`;
  if(p.val!=null)h+=p.cat==='blindados'?`<div class="sub">Costo de registro</div><div class="big">${money(p.val)}</div>`:`<div class="big">${money(p.val)}</div>`;else if(p.cat==='randy')h+=`<div class="sub">Pago por confirmar</div>`;
  if(p.code!==undefined)h+=p.code?`<div class="g" style="align-items:center"><span class="sub">${p.cat==='blindados'?'Código:':'Código de la caja:'}</span><button data-a="code" aria-live="polite">Mostrar código</button></div>`:`<div class="sub">Las cajas no llevan código: se fuerzan.</div>`;
@@ -278,12 +299,24 @@ function placeCard(p){const c=catOf(p.cat),d=isDone(p);if(p.mine)return mineCard
 function mineCard(p,c,d){const m=P.markers[p.mid];
  return `<div class="card"><div class="top"><span class="dot" style="background:${c.color};width:42px;height:42px">${pxi(p.ic,'#0b0c10',20)}</span><div><h2>${esc(p.name)}</h2><div class="sub">${esc(c.name)} · marcador propio${m.upd?` · editado ${new Date(m.t).toLocaleDateString('es-MX')}`:''}</div></div></div>${m.note?`<p style="margin:0">${esc(m.note)}</p>`:''}
  <div class="g"><button data-a="mkDone" class="${d?'':'on'}">${d?'Desmarcar':'Completado ✓'}</button><button data-a="go">Cómo llegar</button><button data-a="mkEdit">Editar</button><button data-a="mkMove">Mover</button><button data-a="mkDel">Borrar</button></div></div>`}
+let GROUPS=[];
+function groupsOf(){const used=new Set(GROUPS.flatMap(g=>g.cats));const rest=CATS.filter(c=>!used.has(c.id)).map(c=>c.id);return rest.length?GROUPS.concat([{id:'otros',name:'Otros',cats:rest}]):GROUPS}
+function menuHTML(){const q=(prefs.cq||'').trim().toLowerCase(),nf=prefs.fav.length,base=PL.filter(p=>!p.home);
+ let h=`<div class="mn-top"><div class="mn-q">${pxi('map','#9aa0a6',16)}<input id="cq" type="search" placeholder="Filtrar categorías…" value="${esc(prefs.cq||'')}" aria-label="Filtrar categorías" autocomplete="off"></div>
+ <div class="mn-row"><button data-a="allOn">Mostrar todo</button><button data-a="allOff">Ocultar todo</button></div>
+ <div class="mn-row"><button data-a="hideDone" class="mn-chip ${prefs.hideDone?'on':''}" aria-pressed="${prefs.hideDone}">✓ Ocultar encontrados</button><button data-a="favOnly" class="mn-chip ${prefs.favOnly?'on':''}" aria-pressed="${prefs.favOnly}">${pxi('heart',prefs.favOnly?'#fff':'#ff8a87',14)} Favoritos <small>${nf}</small></button></div></div>`;
+ groupsOf().forEach(g=>{const cs=g.cats.map(catOf).filter(c=>c&&c.id&&(!q||c.name.toLowerCase().includes(q)||g.name.toLowerCase().includes(q)));if(!cs.length)return;
+  const open=q||!prefs.col.includes(g.id),tot=base.filter(p=>g.cats.includes(p.cat)).length,on=cs.some(c=>!prefs.off.includes(c.id));
+  h+=`<div class="mn-g"><div class="mn-gh"><button class="mn-tg" data-g="${g.id}" aria-expanded="${!!open}"><span class="chev">${open?'▾':'▸'}</span>${esc(g.name)} <small>${tot}</small></button><button class="mn-eye ${on?'on':''}" data-ge="${g.id}" aria-label="${on?'Ocultar':'Mostrar'} ${esc(g.name)}">${pxi('eye',on?'#fff':'#5b5f66',18)}</button></div>`;
+  if(open)h+=cs.map(c=>{const all=base.filter(p=>p.cat===c.id),dn=all.filter(isDone).length,con=!prefs.off.includes(c.id);
+   return `<div class="mn-c ${con?'':'off'}"><button class="mn-cb" data-c="${c.id}" aria-pressed="${con}"><span class="mn-ic" style="background:${c.color}">${pxi(c.ic,'#0b0c10',14)}</span><span class="mn-n">${esc(c.name)}</span><span class="mn-k">${all.length?(dn?dn+'/':'')+all.length:'0'}</span></button><button class="mn-solo" data-solo="${c.id}" aria-label="Ver solo ${esc(c.name)}">solo</button></div>`}).join('');
+  h+=`</div>`});
+ h+=`<p class="sub mn-note">Las categorías en 0 todavía no tienen puntos: si encuentras uno en el juego, agrégalo con <b>＋ Agregar marcador</b> y elige su categoría.</p>`;
+ return h}
 function expHTML(){
  if(sel){const p=PL.find(x=>x.id===sel);if(p)return `<div class="g" style="margin-bottom:6px"><button data-a="back">← Volver a la lista</button></div>`+placeCard(p)}
  let h=`<div class="g" style="margin:4px 0 8px"><button class="on" data-a="mkNew">＋ Agregar marcador</button></div><div class="h3">Capítulo (para evitar spoilers)</div><select id="cap"><option value="">Mostrar todos los capítulos</option>${CHAPS.map((c,n)=>`<option value="${n}" ${prefs.cap!==''&&+prefs.cap===n?'selected':''}>Hasta: ${esc(c)}</option>`).join('')}</select>`;
- h+=`<div class="h3 ph">Categorías</div>`;
- CATS.forEach(c=>{const all=PL.filter(p=>p.cat===c.id&&!p.home),dn=all.filter(isDone).length,on=!prefs.off.includes(c.id);
-  h+=`<div class="cat"><span class="dot" style="background:${c.color}">${pxi(c.ic,'#0b0c10',14)}</span><div><b>${esc(c.name)}</b><div class="sub">${all.length?`${dn} de ${all.length}`:c.id==='eventos'?'Agrega los "?" de tu mapa con ＋ Agregar marcador':c.id==='mios'?'Tus lugares propios aparecen aquí':'Sin lugares todavía'}</div></div><span></span><button class="sw" role="switch" aria-checked="${on}" aria-label="Mostrar ${esc(c.name)}" data-c="${c.id}"></button></div>`});
+ h+=menuHTML();
  h+=`<div class="h3 ph" style="margin-top:14px">Capas externas</div><p class="sub" style="margin:0 0 4px">Se abren en el sitio de su autor; no se copian a esta app.</p>`;
  EXT.forEach(x=>{const on=prefs.ext.includes(x.id);h+=`<div class="cat"><span class="dot" style="background:#c77dff">${pxi(x.ic,'#0b0c10',14)}</span><div><b>${esc(x.name)}</b><div class="sub">Mapa de ${esc(x.by)} · ${on?'botón visible en el mapa':'apagado'}</div></div><a href="${x.url}" target="_blank" rel="noopener" class="sub" style="color:#ff8a87">Abrir ↗</a><button class="sw" role="switch" aria-checked="${on}" aria-label="Mostrar ${esc(x.name)} de ${esc(x.by)}" data-x="${x.id}"></button></div>`});
  h+=`<div class="h3">Lugares en el mapa</div>`;
@@ -328,6 +361,7 @@ function progHTML(){const tot=PL.filter(p=>!p.home),dn=tot.filter(isDone).length
  const cs=copies();h+=`<div class="h3">Copias automáticas (se guardan 30 días)</div>`+(cs.length?cs.map((c,i)=>`<div class="row" style="cursor:default"><span class="dot" style="background:var(--gray)">${countDone(c.data)}</span><div><b>${esc(c.reason)}</b><small>${new Date(c.at).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})} · ${countDone(c.data)} marcas</small></div><button data-a="rest" data-i="${i}">Restaurar</button></div>`).join(''):`<p class="sub">Todavía no hay copias. Se crea una al día cuando marcas algo, y otra antes de borrar o restaurar.</p>`);
  h+=`<div class="danger"><b>Zona de peligro</b><span class="sub">Borrar tu progreso pide tres confirmaciones y guarda una copia antes, por si te arrepientes.</span><div class="g"><button data-a="del">Borrar mi progreso…</button></div></div>`;
  return h}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='cq'){prefs.cq=e.target.value;savePrefs();const pos=e.target.selectionStart;render();const n=$('cq');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}}});
 function render(){rebuild();drawExt();['tExp','tRuta','tGuia','tProg'].forEach((id,i)=>$(id).classList.toggle('on',['exp','ruta','guia','prog'][i]===tab));
  $('body').innerHTML=tab==='exp'?expHTML():tab==='ruta'?rutaHTML():tab==='guia'?guiaHTML():progHTML();if(tab!=='ruta')drawRoute();drawPins();renderTop()}
 function renderTop(){const t=PL.filter(p=>!p.home),d=t.filter(isDone).length;$('pct').firstChild.textContent=(t.length?Math.round(d*100/t.length):0)+'%'}
@@ -348,6 +382,18 @@ function importData(txt){let d;try{d=JSON.parse(txt)}catch(e){toast('Ese respald
  ask({title:'¿Importar este respaldo?',text:`Trae ${countDone(d)} marcas y reemplaza tu progreso actual (${countDone()} marcas). Antes guardo una copia del actual.`,ok:'Importar',fn:()=>{addCopy('Antes de importar');P={v:1,places:d.places,codex:d.codex||{chk:{},cnt:{}},markers:d.markers||{},resetAt:Date.now()-1,updated:Date.now()};fixP();for(const k in P.places)P.places[k].t=Date.now();for(const k in P.markers)P.markers[k].t=Date.now();for(const k of new Set([...Object.keys(P.codex.chk),...Object.keys(P.codex.cnt)]))P.codex.ts[k]=Date.now();saveP();render();toast('Respaldo importado.')}})}
 $('body').addEventListener('click',e=>{
  const sx=e.target.closest('.sw[data-x]');if(sx){const x=sx.dataset.x;prefs.ext=prefs.ext.includes(x)?prefs.ext.filter(v=>v!==x):[...prefs.ext,x];savePrefs();render();return}
+ const mb=e.target.closest('[data-c].mn-cb,[data-g],[data-ge],[data-solo],[data-a="allOn"],[data-a="allOff"],[data-a="hideDone"],[data-a="favOnly"],[data-a="fav"]');
+ if(mb){const A=mb.dataset.a;
+  if(mb.dataset.c){const c=mb.dataset.c;prefs.off=prefs.off.includes(c)?prefs.off.filter(x=>x!==c):[...prefs.off,c]}
+  else if(mb.dataset.g){const g=mb.dataset.g;prefs.col=prefs.col.includes(g)?prefs.col.filter(x=>x!==g):[...prefs.col,g]}
+  else if(mb.dataset.ge){const g=groupsOf().find(x=>x.id===mb.dataset.ge);const on=g.cats.some(c=>!prefs.off.includes(c));prefs.off=on?[...new Set(prefs.off.concat(g.cats))]:prefs.off.filter(x=>!g.cats.includes(x))}
+  else if(mb.dataset.solo){const c=mb.dataset.solo;prefs.off=CATS.map(x=>x.id).filter(x=>x!==c);prefs.favOnly=false;const n=PL.filter(p=>p.cat===c&&!p.home);if(n.length)setTimeout(()=>focus(n.map(p=>p.px)),50);else toast('Esa categoría aún no tiene puntos.')}
+  else if(A==='allOn'){prefs.off=[];prefs.favOnly=false}
+  else if(A==='allOff'){prefs.off=CATS.map(x=>x.id)}
+  else if(A==='hideDone')prefs.hideDone=!prefs.hideDone;
+  else if(A==='favOnly'){prefs.favOnly=!prefs.favOnly;if(prefs.favOnly&&!prefs.fav.length)toast('Marca lugares con ♥ para verlos aquí.')}
+  else if(A==='fav'){const id=mb.dataset.pid;prefs.fav=prefs.fav.includes(id)?prefs.fav.filter(x=>x!==id):[...prefs.fav,id];toast(prefs.fav.includes(id)?'Agregado a favoritos.':'Quitado de favoritos.')}
+  savePrefs();render();return}
  const sw=e.target.closest('.sw');if(sw){const c=sw.dataset.c;prefs.off=prefs.off.includes(c)?prefs.off.filter(x=>x!==c):[...prefs.off,c];savePrefs();render();return}
  const row=e.target.closest('[data-p]');if(row){openPlace(row.dataset.p);return}
  const m=e.target.closest('[data-m]');if(m){R.mode=m.dataset.m;render();return}
@@ -384,20 +430,21 @@ $('body').addEventListener('change',e=>{
 });
 
 /* ---------- formulario de marcador ---------- */
-const MKI=['q','star','car','safe','cash','gun','gem','ufo','shop','plane','map','trophy'];
+const MKI=['q','star','car','safe','cash','gun','gem','ufo','shop','plane','heli','wrench','spray','fuel','meteor','map','trophy'];
 function markerForm(m){const isNew=!m.id;let ic=m.ic||'q',cat=m.cat||'eventos';
  const box=$('dlgBox');$('dlg').classList.add('show');
  const draw=()=>{box.innerHTML=`<h3>${isNew?'Nuevo marcador':'Editar marcador'}</h3>
  <input id="mkN" maxlength="60" placeholder="Nombre, por ejemplo: Evento en Pelican Valley" value="${esc(m.name||'')}" aria-label="Nombre">
- <div class="g">${[['eventos','Evento ?'],['mios','Mis marcadores']].map(([k,t])=>`<button data-cat="${k}" class="${cat===k?'on':''}">${t}</button>`).join('')}</div>
+ <label class="sub" for="mkC">Categoría</label><select id="mkC">${groupsOf().map(g=>`<optgroup label="${esc(g.name)}">${g.cats.map(catOf).filter(c=>c&&c.id&&c.id!=='randy'&&c.id!=='blindados').map(c=>`<option value="${c.id}" ${cat===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</optgroup>`).join('')}</select>
  <div class="g">${MKI.map(k=>`<button data-ic="${k}" aria-label="Ícono ${k}" class="${ic===k?'on':''}" style="min-width:44px;padding:0">${pxi(k,'#fff',20)}</button>`).join('')}</div>
  <textarea id="mkT" maxlength="400" placeholder="Nota (qué dice la ficha del juego, qué necesitas, etc.)" style="min-height:70px">${esc(m.note||'')}</textarea>
  <div class="g" style="justify-content:end"><button data-d="x">Cancelar</button><button data-d="ok" class="on">${isNew?'Guardar':'Guardar cambios'}</button></div>`;$('mkN').focus()};
  draw();
+ box.onchange=e=>{if(e.target.id==='mkC'){m.name=$('mkN').value;m.note=$('mkT').value;cat=e.target.value;const k=catOf(cat).ic;if(k&&MKI.includes(k))ic=k;draw()}};
  box.onclick=e=>{const c=e.target.closest('[data-cat]'),i=e.target.closest('[data-ic]'),d=e.target.closest('[data-d]');
-  if(c||i){m.name=$('mkN').value;m.note=$('mkT').value;if(c)cat=c.dataset.cat;if(i)ic=i.dataset.ic;draw();return}
+  if(c||i){m.name=$('mkN').value;m.note=$('mkT').value;cat=$('mkC').value;if(c)cat=c.dataset.cat;if(i)ic=i.dataset.ic;draw();return}
   if(!d)return;if(d.dataset.d==='x'){$('dlg').classList.remove('show');return}
-  const name=$('mkN').value.trim();if(!name){$('mkN').focus();$('mkN').style.borderColor='var(--red)';return}
+  cat=$('mkC').value;const name=$('mkN').value.trim();if(!name){$('mkN').focus();$('mkN').style.borderColor='var(--red)';return}
   const id=m.id||(Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   P.markers[id]=Object.assign({},P.markers[id]||{},{id,name,note:$('mkT').value.trim(),ic,cat,px:m.px,t:Date.now(),done:(P.markers[id]||{}).done||false,upd:isNew?0:1});
   if(prefs.off.includes(cat)){prefs.off=prefs.off.filter(x=>x!==cat);savePrefs()}
@@ -478,7 +525,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.tes
 /* ---------- arranque ---------- */
 fetch('codex.json').then(r=>r.json()).then(j=>{CX=j;if(tab==='guia'||tab==='prog')render()}).catch(()=>{});
 Promise.all([fetch('places.json').then(r=>r.json()),fetch('roads.json').then(r=>r.json()),new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src='water.png'})])
-.then(([pl,rd,img])=>{CATS=pl.cats.concat([{id:'mios',name:'Mis marcadores',color:'#ff8a87',done:'Completado',ic:'star'}]);BASE=pl.places;rebuild();CHAPS=pl.chapters||[];HOME=PL.find(p=>p.home);prepRoads(rd);prepWater(img);
+.then(([pl,rd,img])=>{GROUPS=pl.groups||[];CATS=pl.cats.concat([{id:'mios',name:'Mis marcadores',color:'#ff8a87',done:'Completado',ic:'star'}]);BASE=pl.places;rebuild();CHAPS=pl.chapters||[];HOME=PL.find(p=>p.home);prepRoads(rd);prepWater(img);
   const h=location.hash.slice(1);render();if(PL.some(p=>p.id===h))openPlace(h)})
 .catch(()=>{$('body').innerHTML='<p class="sub">No se pudieron cargar los datos del mapa. Revisa tu conexión y recarga.</p>'});
 window.__cl={get P(){return P},render,openPlace,merge};
