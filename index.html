@@ -112,6 +112,14 @@ main{position:relative}
 .big{font-size:26px;font-weight:800;color:var(--ok);line-height:1}
 .card ul{margin:0;padding-inline-start:18px;color:#d9dce2;font-size:15px}
 .g{display:flex;gap:8px;flex-wrap:wrap}
+.ver-card{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;width:100%;min-height:58px;margin:6px 0 2px;padding:8px 12px;border-radius:14px;border:1px solid #ffcc33;background:rgba(255,204,51,.08);text-align:left}
+.ver-card b{display:block}.ver-card small{display:block;opacity:.75;font-size:12.5px;line-height:1.3}
+.ver-bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.ver-bar i{display:block;height:100%;background:#ffcc33}
+.ver-it{display:grid;grid-template-columns:30px 1fr auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.ver-it b{display:block;font-size:14.5px}.ver-it small{display:block;opacity:.7;font-size:12px}.ver-it .ver-q{display:inline;color:#ffcc33;opacity:1}
+.ver-it button{min-height:38px;padding:0 10px;font-size:13px}.ver-it.ok b{opacity:.7}
+.ver-cr{margin-top:14px;font-size:12px}.ver-cr a{color:#ff8a87}
+#vr,#vc{min-height:42px;border-radius:10px;border:1px solid var(--line);background:#0b0c10;color:inherit;padding:0 8px;font-size:14px;width:100%}
 .mn-top{position:sticky;top:-1px;z-index:2;background:var(--bg,#0b0c10);padding:6px 0 8px;display:grid;gap:8px}
 .mn-q{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:#0b0c10}
 .mn-q input{flex:1;min-height:44px;border:0;background:transparent;color:inherit;font-size:16px;outline:0}
@@ -299,7 +307,26 @@ function placeCard(p){const c=catOf(p.cat),d=isDone(p);if(p.mine)return mineCard
 function mineCard(p,c,d){const m=P.markers[p.mid];
  return `<div class="card"><div class="top"><span class="dot" style="background:${c.color};width:42px;height:42px">${pxi(p.ic,'#0b0c10',20)}</span><div><h2>${esc(p.name)}</h2><div class="sub">${esc(c.name)} · marcador propio${m.upd?` · editado ${new Date(m.t).toLocaleDateString('es-MX')}`:''}</div></div></div>${m.note?`<p style="margin:0">${esc(m.note)}</p>`:''}
  <div class="g"><button data-a="mkDone" class="${d?'':'on'}">${d?'Desmarcar':'Completado ✓'}</button><button data-a="go">Cómo llegar</button><button data-a="mkEdit">Editar</button><button data-a="mkMove">Mover</button><button data-a="mkDel">Borrar</button></div></div>`}
-let GROUPS=[];
+let GROUPS=[],VER=null,verOpen=false,VQ={q:'',r:'',c:'',n:60},VERPEND=null;
+fetch('verificar.json').then(r=>r.json()).then(j=>{VER=j;if(tab==='exp')render()}).catch(()=>{});
+const verDone=()=>{const o={};Object.values(P.markers||{}).forEach(m=>{if(m&&!m.del&&m.ver)o[m.ver]=m.id});return o};
+function verCard(){if(!VER)return '';const d=verDone(),n=Object.keys(d).length,t=VER.items.length;
+ return `<button class="ver-card" data-a="verOpen"><span class="mn-ic" style="background:#ffcc33">${pxi('map','#0b0c10',14)}</span><span><b>Por verificar</b><small>${t} lugares con nombre conocido y sin ubicación exacta · ${n} verificados</small></span><span class="chev">›</span></button>`}
+function verHTML(){if(!VER)return '<p class="sub">Cargando lista…</p>';const d=verDone(),q=VQ.q.trim().toLowerCase();
+ const list=VER.items.filter(i=>(!VQ.r||i.r===VQ.r)&&(!VQ.c||i.c===VQ.c)&&(!q||i.n.toLowerCase().includes(q)));
+ const n=Object.keys(d).length,t=VER.items.length,cats=[...new Set(VER.items.map(i=>i.c))];
+ let h=`<div class="g" style="margin-bottom:6px"><button data-a="verClose">← Volver al menú</button></div>
+ <h2 style="margin:4px 0">Por verificar</h2><p class="sub" style="margin:0 0 8px">Lugares que existen en Leonida pero todavía no tienen pin exacto. Cuando encuentres uno en el juego, toca <b>Lo encontré</b> y marca en el mapa dónde está.</p>
+ <div class="ver-bar"><i style="width:${t?Math.max(1,n*100/t):0}%"></i></div><p class="sub" style="margin:4px 0 10px">${n} de ${t} verificados</p>
+ <div class="mn-q">${pxi('map','#9aa0a6',16)}<input id="vq" type="search" placeholder="Buscar: Lombank, marina, gasolinera…" value="${esc(VQ.q)}" aria-label="Buscar lugar por verificar" autocomplete="off"></div>
+ <div class="mn-row" style="margin-top:8px"><select id="vr" aria-label="Zona"><option value="">Todas las zonas</option>${Object.entries(VER.regions).map(([k,r])=>`<option value="${k}" ${VQ.r===k?'selected':''}>${esc(r.n)}</option>`).join('')}</select>
+ <select id="vc" aria-label="Categoría"><option value="">Todas las categorías</option>${cats.map(c=>`<option value="${c}" ${VQ.c===c?'selected':''}>${esc(catOf(c).name)}</option>`).join('')}</select></div>
+ <p class="sub" style="margin:10px 0 4px">${list.length} lugares</p>`;
+ h+=list.slice(0,VQ.n).map(i=>{const ok=d[i.id],c=catOf(i.c),r=VER.regions[i.r];return `<div class="ver-it ${ok?'ok':''}"><span class="mn-ic" style="background:${c.color}">${ok?'✓':pxi(c.ic,'#0b0c10',14)}</span><div><b>${esc(i.n)}</b>${i.q?' <small class="ver-q">nombre por confirmar</small>':''}<small>${esc(r?r.n:i.r)} · ${esc(c.name)}</small></div>
+  ${ok?`<button data-a="verGo" data-mk="${ok}">Ver pin</button>`:`<button data-a="verZone" data-vr="${i.r}">Zona</button><button class="on" data-a="verFind" data-vid="${i.id}">Lo encontré</button>`}</div>`}).join('');
+ if(list.length>VQ.n)h+=`<div class="g" style="justify-content:center;margin-top:10px"><button data-a="verMore">Ver más (${list.length-VQ.n})</button></div>`;
+ h+=`<p class="sub ver-cr">Nombres de lugares: <a href="${VER.url}" target="_blank" rel="noopener">${esc(VER.credit)}</a>, licencia <a href="${VER.licenseUrl}" target="_blank" rel="noopener">${esc(VER.license)}</a>. Las ubicaciones las verifica la comunidad de Compass Catchup en el juego.</p>`;
+ return h}
 function groupsOf(){const used=new Set(GROUPS.flatMap(g=>g.cats));const rest=CATS.filter(c=>!used.has(c.id)).map(c=>c.id);return rest.length?GROUPS.concat([{id:'otros',name:'Otros',cats:rest}]):GROUPS}
 function menuHTML(){const q=(prefs.cq||'').trim().toLowerCase(),nf=prefs.fav.length,base=PL.filter(p=>!p.home);
  let h=`<div class="mn-top"><div class="mn-q">${pxi('map','#9aa0a6',16)}<input id="cq" type="search" placeholder="Filtrar categorías…" value="${esc(prefs.cq||'')}" aria-label="Filtrar categorías" autocomplete="off"></div>
@@ -314,9 +341,10 @@ function menuHTML(){const q=(prefs.cq||'').trim().toLowerCase(),nf=prefs.fav.len
  h+=`<p class="sub mn-note">Las categorías en 0 todavía no tienen puntos: si encuentras uno en el juego, agrégalo con <b>＋ Agregar marcador</b> y elige su categoría.</p>`;
  return h}
 function expHTML(){
+ if(verOpen&&!sel)return verHTML();
  if(sel){const p=PL.find(x=>x.id===sel);if(p)return `<div class="g" style="margin-bottom:6px"><button data-a="back">← Volver a la lista</button></div>`+placeCard(p)}
  let h=`<div class="g" style="margin:4px 0 8px"><button class="on" data-a="mkNew">＋ Agregar marcador</button></div><div class="h3">Capítulo (para evitar spoilers)</div><select id="cap"><option value="">Mostrar todos los capítulos</option>${CHAPS.map((c,n)=>`<option value="${n}" ${prefs.cap!==''&&+prefs.cap===n?'selected':''}>Hasta: ${esc(c)}</option>`).join('')}</select>`;
- h+=menuHTML();
+ h+=verCard()+menuHTML();
  h+=`<div class="h3 ph" style="margin-top:14px">Capas externas</div><p class="sub" style="margin:0 0 4px">Se abren en el sitio de su autor; no se copian a esta app.</p>`;
  EXT.forEach(x=>{const on=prefs.ext.includes(x.id);h+=`<div class="cat"><span class="dot" style="background:#c77dff">${pxi(x.ic,'#0b0c10',14)}</span><div><b>${esc(x.name)}</b><div class="sub">Mapa de ${esc(x.by)} · ${on?'botón visible en el mapa':'apagado'}</div></div><a href="${x.url}" target="_blank" rel="noopener" class="sub" style="color:#ff8a87">Abrir ↗</a><button class="sw" role="switch" aria-checked="${on}" aria-label="Mostrar ${esc(x.name)} de ${esc(x.by)}" data-x="${x.id}"></button></div>`});
  h+=`<div class="h3">Lugares en el mapa</div>`;
@@ -361,12 +389,14 @@ function progHTML(){const tot=PL.filter(p=>!p.home),dn=tot.filter(isDone).length
  const cs=copies();h+=`<div class="h3">Copias automáticas (se guardan 30 días)</div>`+(cs.length?cs.map((c,i)=>`<div class="row" style="cursor:default"><span class="dot" style="background:var(--gray)">${countDone(c.data)}</span><div><b>${esc(c.reason)}</b><small>${new Date(c.at).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})} · ${countDone(c.data)} marcas</small></div><button data-a="rest" data-i="${i}">Restaurar</button></div>`).join(''):`<p class="sub">Todavía no hay copias. Se crea una al día cuando marcas algo, y otra antes de borrar o restaurar.</p>`);
  h+=`<div class="danger"><b>Zona de peligro</b><span class="sub">Borrar tu progreso pide tres confirmaciones y guarda una copia antes, por si te arrepientes.</span><div class="g"><button data-a="del">Borrar mi progreso…</button></div></div>`;
  return h}
-document.addEventListener('input',e=>{if(e.target&&e.target.id==='cq'){prefs.cq=e.target.value;savePrefs();const pos=e.target.selectionStart;render();const n=$('cq');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}}});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='vq'){VQ.q=e.target.value;VQ.n=60;const pos=e.target.selectionStart;render();const n=$('vq');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}return}
+ if(e.target&&e.target.id==='cq'){prefs.cq=e.target.value;savePrefs();const pos=e.target.selectionStart;render();const n=$('cq');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}}});
+document.addEventListener('change',e=>{const t=e.target;if(t&&(t.id==='vr'||t.id==='vc')){VQ[t.id==='vr'?'r':'c']=t.value;VQ.n=60;render()}});
 function render(){rebuild();drawExt();['tExp','tRuta','tGuia','tProg'].forEach((id,i)=>$(id).classList.toggle('on',['exp','ruta','guia','prog'][i]===tab));
  $('body').innerHTML=tab==='exp'?expHTML():tab==='ruta'?rutaHTML():tab==='guia'?guiaHTML():progHTML();if(tab!=='ruta')drawRoute();drawPins();renderTop()}
 function renderTop(){const t=PL.filter(p=>!p.home),d=t.filter(isDone).length;$('pct').firstChild.textContent=(t.length?Math.round(d*100/t.length):0)+'%'}
 function openPlace(id,fly=true){const p=PL.find(x=>x.id===id);if(!p)return;sel=id;tab='exp';$('sheet').classList.remove('min');render();if(fly)focus([p.px]);try{history.replaceState(null,'','#'+id)}catch(e){}}
-function pick(p,name){if(picking==='mk'){picking=null;$('hud').classList.remove('show');$('sheet').classList.remove('min');markerForm({px:p});return}
+function pick(p,name){if(picking==='mk'){picking=null;$('hud').classList.remove('show');$('sheet').classList.remove('min');const vp=VERPEND;VERPEND=null;markerForm(vp?{px:p,name:vp.name,cat:vp.cat,ver:vp.id,ic:(catOf(vp.cat).ic&&MKI.includes(catOf(vp.cat).ic))?catOf(vp.cat).ic:'star'}:{px:p});return}
  if(picking==='mv'){const m=P.markers[movingId];picking=null;$('hud').classList.remove('show');$('sheet').classList.remove('min');if(m){m.px=p;m.t=Date.now();m.upd=1;saveP();render()}return}
  if(picking==='A'){R.A=p;R.An=name||''}else{R.B=p;R.Bn=name||''}picking=null;$('hud').classList.remove('show');tab='ruta';$('sheet').classList.remove('min');render()}
 map.on('click',e=>{if(picking)pick(toPx(e.latlng),'')});
@@ -382,6 +412,14 @@ function importData(txt){let d;try{d=JSON.parse(txt)}catch(e){toast('Ese respald
  ask({title:'¿Importar este respaldo?',text:`Trae ${countDone(d)} marcas y reemplaza tu progreso actual (${countDone()} marcas). Antes guardo una copia del actual.`,ok:'Importar',fn:()=>{addCopy('Antes de importar');P={v:1,places:d.places,codex:d.codex||{chk:{},cnt:{}},markers:d.markers||{},resetAt:Date.now()-1,updated:Date.now()};fixP();for(const k in P.places)P.places[k].t=Date.now();for(const k in P.markers)P.markers[k].t=Date.now();for(const k of new Set([...Object.keys(P.codex.chk),...Object.keys(P.codex.cnt)]))P.codex.ts[k]=Date.now();saveP();render();toast('Respaldo importado.')}})}
 $('body').addEventListener('click',e=>{
  const sx=e.target.closest('.sw[data-x]');if(sx){const x=sx.dataset.x;prefs.ext=prefs.ext.includes(x)?prefs.ext.filter(v=>v!==x):[...prefs.ext,x];savePrefs();render();return}
+ const vb=e.target.closest('[data-a^="ver"]');
+ if(vb){const A=vb.dataset.a;
+  if(A==='verOpen'){verOpen=true;VQ.n=60;render();$('body').scrollTop=0;return}
+  if(A==='verClose'){verOpen=false;render();return}
+  if(A==='verMore'){VQ.n+=60;render();return}
+  if(A==='verZone'){const r=VER.regions[vb.dataset.vr];if(r){const [x,y]=r.px;focus([[x-500,y-500],[x+500,y+500]]);if(innerWidth<900)$('sheet').classList.add('min');toast('Zona aproximada: '+r.n)}return}
+  if(A==='verGo'){verOpen=false;openPlace('m-'+vb.dataset.mk);return}
+  if(A==='verFind'){const i=VER.items.find(x=>x.id===vb.dataset.vid);if(!i)return;VERPEND={id:i.id,name:i.n,cat:i.c};const r=VER.regions[i.r];if(r){const [x,y]=r.px;focus([[x-500,y-500],[x+500,y+500]])}startPick('mk');toast('Toca en el mapa dónde está '+i.n);return}}
  const mb=e.target.closest('[data-c].mn-cb,[data-g],[data-ge],[data-solo],[data-a="allOn"],[data-a="allOff"],[data-a="hideDone"],[data-a="favOnly"],[data-a="fav"]');
  if(mb){const A=mb.dataset.a;
   if(mb.dataset.c){const c=mb.dataset.c;prefs.off=prefs.off.includes(c)?prefs.off.filter(x=>x!==c):[...prefs.off,c]}
@@ -446,7 +484,7 @@ function markerForm(m){const isNew=!m.id;let ic=m.ic||'q',cat=m.cat||'eventos';
   if(!d)return;if(d.dataset.d==='x'){$('dlg').classList.remove('show');return}
   cat=$('mkC').value;const name=$('mkN').value.trim();if(!name){$('mkN').focus();$('mkN').style.borderColor='var(--red)';return}
   const id=m.id||(Date.now().toString(36)+Math.random().toString(36).slice(2,6));
-  P.markers[id]=Object.assign({},P.markers[id]||{},{id,name,note:$('mkT').value.trim(),ic,cat,px:m.px,t:Date.now(),done:(P.markers[id]||{}).done||false,upd:isNew?0:1});
+  P.markers[id]=Object.assign({},P.markers[id]||{},{id,...(m.ver?{ver:m.ver}:{}),name,note:$('mkT').value.trim(),ic,cat,px:m.px,t:Date.now(),done:(P.markers[id]||{}).done||false,upd:isNew?0:1});
   if(prefs.off.includes(cat)){prefs.off=prefs.off.filter(x=>x!==cat);savePrefs()}
   $('dlg').classList.remove('show');saveP();sel='m-'+id;tab='exp';render();toast(isNew?'Marcador guardado.':'Marcador actualizado.')}}
 /* ---------- diálogo y borrado protegido ---------- */
